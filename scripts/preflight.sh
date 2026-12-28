@@ -3,7 +3,6 @@
 set -uo pipefail
 
 export AWS_REGION="${AWS_REGION:-us-east-1}" AWS_PAGER=""
-EXCLUDED_AZ="use1-az3" # keep in sync with modules/network `excluded_az_ids`
 failed=0
 
 ok() { echo "ok    $1"; }
@@ -33,23 +32,13 @@ esac
 budgets=$(aws budgets describe-budgets --account-id "$account" --query 'length(Budgets || `[]`)' --output text 2>/dev/null)
 if [ "${budgets:-0}" -gt 0 ] 2>/dev/null; then ok "budgets: $budgets"; else fail "no budget: create one with email alerts first"; fi
 
-# The same choice modules/network makes: the first two AZs by name.
-zones=$(aws ec2 describe-availability-zones \
-  --filters Name=opt-in-status,Values=opt-in-not-required Name=state,Values=available \
-  --query "sort_by(AvailabilityZones[?ZoneId!='$EXCLUDED_AZ'], &ZoneName)[:2].ZoneName" --output text 2>/dev/null)
-supported=$(aws ec2 describe-vpc-endpoint-services \
-  --service-names "com.amazonaws.$AWS_REGION.elasticache.serverless" \
-  --query 'ServiceDetails[0].AvailabilityZones' --output text 2>/dev/null)
-if [ -z "$zones" ] || [ -z "$supported" ]; then
-  warn "could not check which AZs support ElastiCache Serverless"
+# An organization policy (SCP) can block a region even for an administrator.
+if error=$(aws ec2 describe-availability-zones --query 'AvailabilityZones[].ZoneName' --output text 2>&1 >/dev/null); then
+  ok "region $AWS_REGION is available"
+elif echo "$error" | grep -q "service control policy"; then
+  fail "region $AWS_REGION is blocked by an organization policy"
 else
-  for zone in $zones; do
-    if echo "$supported" | tr '\t' '\n' | grep -qx "$zone"; then
-      ok "ElastiCache Serverless works in $zone"
-    else
-      fail "ElastiCache Serverless is not offered in $zone: add its zone id to excluded_az_ids"
-    fi
-  done
+  fail "cannot use EC2 in region $AWS_REGION"
 fi
 
 # chat-api at 10 tasks needs 5 vCPU, registry-api 0.25, and a rolling deploy

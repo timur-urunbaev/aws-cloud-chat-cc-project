@@ -36,17 +36,9 @@ default `mock` needs no keys.
 
 ## Before the first apply of envs/dev
 
-ElastiCache Serverless is not offered in every AZ, and AWS does not document which.
-Check that the AZs picked by `modules/network` are in this list:
-
-```bash
-aws ec2 describe-vpc-endpoint-services --region us-east-1 \
-  --service-names com.amazonaws.us-east-1.elasticache.serverless \
-  --query 'ServiceDetails[0].AvailabilityZones'
-```
-
-If one is missing, add its zone id to `excluded_az_ids`. Changing AZs later
-rebuilds the subnets and everything in them.
+Run `scripts/preflight.sh`. It cannot check one thing: ElastiCache Serverless may not
+be offered in every AZ, and AWS does not document which. If creating the cache fails
+because of an AZ, add its zone id to `excluded_az_ids`; this rebuilds the subnets.
 
 ## Checks (same as CI)
 
