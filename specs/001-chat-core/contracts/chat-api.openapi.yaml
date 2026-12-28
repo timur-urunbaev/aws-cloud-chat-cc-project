@@ -1,0 +1,111 @@
+openapi: 3.1.0
+info:
+  title: Xop chat-api
+  version: 0.1.0
+servers:
+  - url: /api
+security:
+  - cognito: []
+components:
+  securitySchemes:
+    cognito:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Language: {type: string, enum: [uz, ru, en]}
+    Me:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        display_name: {type: string}
+        language: {$ref: '#/components/schemas/Language'}
+        role: {type: string, enum: [user, admin]}
+    Conversation:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        title: {type: string}
+        summary: {type: string}
+        updated_at: {type: string, format: date-time}
+    Message:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        role: {type: string, enum: [user, assistant, tool]}
+        content: {type: array, items: {type: object}}
+        provider: {type: string, nullable: true}
+        status: {type: string, enum: [complete, interrupted, failed]}
+        created_at: {type: string, format: date-time}
+    SendMessage:
+      type: object
+      required: [text]
+      properties:
+        text: {type: string, maxLength: 4000}
+        mentioned_services:
+          type: array
+          description: Service slugs picked via / or @ search (hint for the model, see 004)
+          items: {type: string}
+    Error:
+      type: object
+      properties:
+        code: {type: string}
+        message: {type: string}
+paths:
+  /me:
+    get:
+      summary: Current user profile
+      responses: {'200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Me'}}}}}
+    patch:
+      summary: Update language / display name
+      requestBody: {content: {application/json: {schema: {type: object, properties: {language: {$ref: '#/components/schemas/Language'}, display_name: {type: string}}}}}}
+      responses: {'200': {description: OK}}
+  /conversations:
+    get:
+      summary: List own conversations, newest first
+      parameters:
+        - {name: cursor, in: query, schema: {type: string}}
+        - {name: limit, in: query, schema: {type: integer, default: 20, maximum: 100}}
+      responses: {'200': {description: OK, content: {application/json: {schema: {type: object, properties: {items: {type: array, items: {$ref: '#/components/schemas/Conversation'}}, next_cursor: {type: string, nullable: true}}}}}}}
+    post:
+      summary: Create conversation
+      responses: {'201': {description: Created, content: {application/json: {schema: {$ref: '#/components/schemas/Conversation'}}}}}
+  /conversations/{id}:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, format: uuid}}]
+    get:
+      summary: Conversation with messages
+      responses: {'200': {description: OK}, '404': {description: Not found or not owner}}
+    patch:
+      summary: Rename
+      requestBody: {content: {application/json: {schema: {type: object, properties: {title: {type: string}}}}}}
+      responses: {'200': {description: OK}}
+    delete:
+      summary: Soft delete
+      responses: {'204': {description: Deleted}}
+  /conversations/{id}/messages:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, format: uuid}}]
+    post:
+      summary: Send a message and stream the reply (SSE, see sse-events.md)
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/SendMessage'}}}}
+      responses:
+        '200': {description: SSE stream, content: {text/event-stream: {schema: {type: string}}}}
+        '401': {description: Unauthorized}
+        '409': {description: A reply is already streaming in this conversation}
+        '429': {description: Rate limit or token budget exceeded}
+  /conversations/{id}/cancel:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, format: uuid}}]
+    post:
+      summary: Cancel the active stream
+      responses: {'202': {description: Accepted}}
+  /admin/usage:
+    get:
+      summary: Token and cost totals by day and model (admins only)
+      parameters:
+        - {name: from, in: query, schema: {type: string, format: date}}
+        - {name: to, in: query, schema: {type: string, format: date}}
+      responses: {'200': {description: OK}, '403': {description: Not admin}}
+  /healthz:
+    get:
+      security: []
+      summary: ALB health check (no DB calls)
+      responses: {'200': {description: OK}}

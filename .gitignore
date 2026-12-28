@@ -1,0 +1,30 @@
+.DS_Store
+
+# secrets
+.env
+.env.*
+!.env.example
+
+# python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+
+# node
+node_modules/
+dist/
+
+# terraform (commit .terraform.lock.hcl)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+# lock files are committed only for root stacks
+infra/modules/**/.terraform.lock.hcl
+
+# claude code
+.claude/settings.local.json

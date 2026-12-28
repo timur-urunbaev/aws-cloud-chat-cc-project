@@ -1,0 +1,77 @@
+openapi: 3.1.0
+info: {title: Xop registry-api, version: 0.1.0}
+servers: [{url: /api/registry}]
+security: [{cognito: []}]
+components:
+  securitySchemes:
+    cognito: {type: http, scheme: bearer, bearerFormat: JWT}
+  schemas:
+    Service:
+      type: object
+      properties:
+        slug: {type: string}
+        name: {type: object, properties: {uz: {type: string}, ru: {type: string}, en: {type: string}}}
+        category: {type: string}
+        logo_url: {type: string}
+        accent_color: {type: string}
+        health: {type: string, enum: [unknown, healthy, unhealthy]}
+        user_enabled: {type: boolean}
+    ServerCreate:
+      type: object
+      required: [name, url]
+      properties:
+        name: {type: string}
+        url: {type: string, format: uri}
+        auth_secret_arn: {type: string, nullable: true}
+        services:
+          type: array
+          items: {type: object, required: [slug, name_uz, name_ru, name_en, category], properties: {slug: {type: string}, name_uz: {type: string}, name_ru: {type: string}, name_en: {type: string}, category: {type: string}, logo_url: {type: string}}}
+    Tool:
+      type: object
+      properties:
+        name: {type: string}
+        description: {type: string}
+        input_schema: {type: object}
+        policy: {type: string, enum: [read, write, payment]}
+        max_amount_uzs: {type: integer, nullable: true}
+        enabled: {type: boolean}
+paths:
+  /services:
+    get:
+      summary: Catalogue with the caller's enabled flags (used by Home, chips, / and @ search)
+      parameters: [{name: q, in: query, schema: {type: string}, description: prefix search over slug and localized names}]
+      responses: {'200': {description: OK, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Service'}}}}}}
+  /services/{slug}/settings:
+    parameters: [{name: slug, in: path, required: true, schema: {type: string}}]
+    put:
+      summary: User enables/disables a service and sets permissions (permissions schema in 003)
+      requestBody: {content: {application/json: {schema: {type: object, properties: {enabled: {type: boolean}, permissions: {type: object}}}}}}
+      responses: {'200': {description: OK}}
+  /servers:
+    get: {summary: List servers (admin), responses: {'200': {description: OK}, '403': {description: Not admin}}}
+    post:
+      summary: Register server (admin) — validates URL, calls tools/list, stores tools disabled by default
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/ServerCreate'}}}}
+      responses: {'201': {description: Created}, '400': {description: Invalid URL or schema}, '403': {description: Not admin}}
+  /servers/{id}:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, format: uuid}}]
+    patch: {summary: Update / enable / disable (admin), responses: {'200': {description: OK}}}
+    delete: {summary: Remove (admin), responses: {'204': {description: Deleted}}}
+  /servers/{id}/refresh:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, format: uuid}}]
+    post: {summary: Re-run tools/list and diff (admin), responses: {'200': {description: OK}}}
+  /servers/{id}/tools:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, format: uuid}}]
+    get: {summary: Tools with policies (admin), responses: {'200': {description: OK, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Tool'}}}}}}}
+  /tools/{name}:
+    parameters: [{name: name, in: path, required: true, schema: {type: string}}]
+    patch:
+      summary: Set policy / limit / enabled (admin)
+      requestBody: {content: {application/json: {schema: {type: object, properties: {policy: {type: string, enum: [read, write, payment]}, max_amount_uzs: {type: integer}, enabled: {type: boolean}}}}}}
+      responses: {'200': {description: OK}}
+  /internal/effective-tools/{user_id}:
+    get:
+      summary: Effective tool list for chat-api (Service Connect only, not routed by ALB)
+      security: []
+      parameters: [{name: user_id, in: path, required: true, schema: {type: string, format: uuid}}]
+      responses: {'200': {description: OK}}

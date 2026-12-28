@@ -1,0 +1,46 @@
+# Runbook
+
+Full version: task T027. This part covers the first launch.
+
+## First launch
+
+1. Finish T001 by hand: root MFA, an admin user with MFA, a budget with email alerts.
+2. Log in as that user, then check the account (read-only):
+
+   ```bash
+   scripts/preflight.sh
+   ```
+
+3. Create the permanent resources: state bucket, OIDC provider, ECR, LLM key secrets.
+
+   ```bash
+   terraform -chdir=infra/bootstrap init
+   terraform -chdir=infra/bootstrap apply
+   ```
+
+4. Connect the environment to the state bucket and review the plan:
+
+   ```bash
+   terraform -chdir=infra/envs/dev init -reconfigure -backend-config="bucket=$(terraform -chdir=infra/bootstrap output -raw state_bucket)"
+   terraform -chdir=infra/envs/dev plan -out=dev.tfplan
+   ```
+
+5. Apply. **Billing starts here** (NAT, ALB, RDS, Fargate, Valkey, WAF).
+
+   ```bash
+   time terraform -chdir=infra/envs/dev apply dev.tfplan
+   curl -i "$(terraform -chdir=infra/envs/dev output -raw app_url)/api/healthz"
+   ```
+
+   The services run stubs, so expect `200` and `stub`.
+
+6. Destroy the same day:
+
+   ```bash
+   time terraform -chdir=infra/envs/dev destroy
+   ```
+
+## If something fails
+
+- An apply that stops halfway leaves billable resources. Fix and re-apply, or run destroy.
+- A saved plan may contain sensitive values: `*.tfplan` is git-ignored, do not share it.

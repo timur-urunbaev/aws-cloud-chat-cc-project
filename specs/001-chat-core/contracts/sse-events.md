@@ -1,0 +1,23 @@
+# SSE Event Contract (chat-api → web)
+
+`POST /api/conversations/{id}/messages` responds with `Content-Type: text/event-stream`.
+Each event has `event:` and a JSON `data:` line. Heartbeats are comment lines `: ping` every 15 s.
+
+| event | data | UI behaviour |
+|---|---|---|
+| `message_start` | `{message_id, provider, model}` | create assistant bubble |
+| `status` | `{state: "thinking"\|"calling_tool"\|"waiting_confirmation"\|"writing", service?, tool?}` | mascot eyes look left/right (see note) |
+| `delta` | `{text}` | append text |
+| `tool_call` | `{tool_call_id, service, tool, policy, args_preview}` | show compact "using Yandex Go…" row |
+| `tool_result` | `{tool_call_id, ok, summary}` | collapse row with result |
+| `confirmation_required` | `{tool_call_id, service, action, amount?, currency?, recipient?, fields[], expires_at}` | render confirmation card (003) |
+| `provider_fallback` | `{from, to, reason}` | optional subtle badge |
+| `usage` | `{tokens_in, tokens_out, tokens_cached, cost_usd}` | admin/debug only |
+| `error` | `{code, message_localized, retryable}` | error bubble with retry |
+| `done` | `{message_id, status}` | mascot eyes return to centre |
+
+Note on the mascot: the animation runs from the first `status` event until `done`
+(states `thinking`, `calling_tool`, `waiting_confirmation`); during `writing` the
+UI may keep it or stop it, decided in 004 (default: stop when text starts).
+
+Ordering: `message_start` → (`status` | `tool_call` | `tool_result` | `confirmation_required` | `delta`)* → `usage`? → `done`. `error` may replace `done`.
