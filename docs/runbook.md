@@ -40,6 +40,15 @@ Full version: task T027. This part covers the first launch.
    time caffeinate -is terraform -chdir=infra/envs/dev destroy
    ```
 
+## GitHub Actions
+
+Workflows log in to AWS with the roles from `infra/bootstrap`, without stored keys. Set
+one repository secret, `AWS_ACCOUNT_ID` (Settings → Secrets and variables → Actions).
+It is not a credential, but as a secret it is hidden in the public logs.
+
+A pull request that changes `infra/` gets a comment with the plan for `envs/dev`. While
+the environment is destroyed, the plan lists every resource as new.
+
 ## If something fails
 
 - Keep the Mac on power with the lid open: sleep breaks a running apply or destroy
