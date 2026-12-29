@@ -23,6 +23,8 @@ dist/
 *.tfstate
 *.tfstate.*
 *.tfplan
+# personal values, e.g. the alert email
+local.auto.tfvars
 # lock files are committed only for root stacks
 infra/modules/**/.terraform.lock.hcl
 

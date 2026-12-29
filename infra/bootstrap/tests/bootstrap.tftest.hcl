@@ -4,6 +4,10 @@ mock_provider "aws" {
   }
 }
 
+variables {
+  alert_email = "alerts@example.com"
+}
+
 run "bootstrap" {
   # Plan only: prevent_destroy would block the cleanup after an apply.
   command = plan
@@ -32,4 +36,47 @@ run "bootstrap" {
     condition     = aws_s3_bucket_public_access_block.state.block_public_acls && aws_s3_bucket_public_access_block.state.block_public_policy && aws_s3_bucket_public_access_block.state.ignore_public_acls && aws_s3_bucket_public_access_block.state.restrict_public_buckets
     error_message = "The state bucket must not be public."
   }
+}
+
+run "budget" {
+  command = plan
+
+  assert {
+    condition     = toset([for n in aws_budgets_budget.course.notification : n.threshold if n.notification_type == "ACTUAL" && n.threshold_type == "PERCENTAGE"]) == toset([50, 80, 100])
+    error_message = "Alerts must fire at 50, 80 and 100 % of the budget."
+  }
+
+  assert {
+    condition     = alltrue([for n in aws_budgets_budget.course.notification : n.subscriber_email_addresses == toset(["alerts@example.com"])])
+    error_message = "Every alert needs a recipient."
+  }
+
+  assert {
+    condition     = aws_budgets_budget.course.limit_amount == "100" && aws_budgets_budget.course.time_unit == "ANNUALLY" && !one(aws_budgets_budget.course.cost_types).include_credit
+    error_message = "The budget must cover the whole course and count usage paid with credits."
+  }
+}
+
+run "cloudtrail" {
+  command = plan
+
+  assert {
+    condition     = aws_cloudtrail.account.is_multi_region_trail && aws_cloudtrail.account.enable_log_file_validation
+    error_message = "The trail must cover all regions and validate its files."
+  }
+
+  assert {
+    condition     = aws_s3_bucket_public_access_block.trail.block_public_acls && aws_s3_bucket_public_access_block.trail.block_public_policy && aws_s3_bucket_public_access_block.trail.ignore_public_acls && aws_s3_bucket_public_access_block.trail.restrict_public_buckets
+    error_message = "The trail bucket must not be public."
+  }
+}
+
+run "rejects_bad_email" {
+  command = plan
+
+  variables {
+    alert_email = "nobody"
+  }
+
+  expect_failures = [var.alert_email]
 }

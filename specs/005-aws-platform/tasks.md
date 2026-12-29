@@ -44,6 +44,8 @@ description: "Tasks for 005-aws-platform"
 
 - [ ] T021 [US3] `modules/observability`: log groups 14 d, dashboard (ALB, ECS, EMF `Xop` metrics), alarms (5xx, p95, CostUSD/h) → SNS email
 - [ ] T022 [US3] CloudTrail, Budgets 50/80/100 % of $100, activate `component` cost allocation tag
+  - Done 2026-12-29: CloudTrail and the budget, in `infra/bootstrap`. The budget is yearly because the $100 is for the whole course.
+  - Open, manual: activate the tags in the organization's management account (`docs/runbook.md`); a member account is not allowed to.
 - [ ] T023 [US3] `scripts/nightly-down.sh` / `morning-up.sh` (destroy/apply or scale-to-zero + RDS stop)
 
 ## Phase 6: User Story 4 - Elastic runtime (P2)

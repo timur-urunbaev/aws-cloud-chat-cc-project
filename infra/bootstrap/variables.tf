@@ -31,3 +31,20 @@ variable "github_repository" {
     id       = 1515540219
   }
 }
+
+variable "alert_email" {
+  description = "Address for budget alerts. Set it in local.auto.tfvars, which is not committed: the repository is public."
+  type        = string
+  sensitive   = true
+
+  validation {
+    condition     = can(regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", var.alert_email))
+    error_message = "Must be an email address."
+  }
+}
+
+variable "budget_usd" {
+  description = "Spending limit for the whole course."
+  type        = number
+  default     = 100
+}

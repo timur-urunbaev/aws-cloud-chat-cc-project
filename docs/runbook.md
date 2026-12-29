@@ -4,14 +4,19 @@ Full version: task T027. This part covers the first launch.
 
 ## First launch
 
-1. Finish T001 by hand: root MFA, an admin user with MFA, a budget with email alerts.
+1. Finish T001 by hand: root MFA, an admin user with MFA.
 2. Log in as that user, then check the account (read-only):
 
    ```bash
    scripts/preflight.sh
    ```
 
-3. Create the permanent resources: state bucket, OIDC provider, CI roles, ECR, LLM key secrets.
+3. Create the permanent resources: state bucket, OIDC provider, CI roles, ECR, LLM key
+   secrets, budget, CloudTrail. The alert address goes into a file that git ignores:
+
+   ```bash
+   echo 'alert_email = "you@example.com"' > infra/bootstrap/local.auto.tfvars
+   ```
 
    ```bash
    terraform -chdir=infra/bootstrap init
@@ -39,6 +44,14 @@ Full version: task T027. This part covers the first launch.
    ```bash
    time caffeinate -is terraform -chdir=infra/envs/dev destroy
    ```
+
+## Cost by component
+
+Only the management account of the AWS organization can activate cost allocation tags.
+Log in there once: Billing and Cost Management → Cost allocation tags → select
+`component` and `project` → Activate. A tag appears in that list up to 24 hours after it
+was first used, and activation takes up to 24 hours more. Costs from before the
+activation stay without tags, so do this before the experiments (006).
 
 ## GitHub Actions
 
