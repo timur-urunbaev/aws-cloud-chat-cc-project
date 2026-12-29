@@ -15,7 +15,7 @@ variable "vpc_cidr" {
 }
 
 variable "excluded_az_ids" {
-  description = "AZ ids to avoid. CloudFront VPC origins do not support use1-az3."
+  description = "AZ ids to avoid. CloudFront VPC origins do not support use1-az3; ids of other regions are ignored."
   type        = list(string)
   default     = ["use1-az3"]
 }

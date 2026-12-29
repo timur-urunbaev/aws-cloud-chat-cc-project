@@ -29,12 +29,14 @@ description: "Tasks for 005-aws-platform"
 - [X] T013 [US1] Wire 6 services via `ecs-service` in `envs/dev/main.tf`
 - [ ] T014 [US1] `scripts/smoke.sh` (healthz, login token, one chat message with Mock)
 - [ ] T015 [US1] Measure apply/destroy time; verify no leftovers via tag search
+  - 2026-12-29, partial: the destroy leaves nothing billable. The tag search lists deleted ECS objects for a while, so check each service directly. Slowest steps: RDS create 8m52s, VPC origin create 9m19s and delete 7m12s; the second half of the destroy (73 resources) took 12m39s.
+  - Still to measure: one uninterrupted apply (goal: 20 min or less) and destroy. The first apply was split by the RDS error, the destroy by the laptop sleeping.
 
 ## Phase 4: User Story 2 - CI/CD (P1)
 
-- [ ] T016 [US2] `modules/ci-oidc`: `gha-plan` (read-only, PR) and `gha-deploy` (main only)
+- [X] T016 [US2] `modules/ci-oidc`: `gha-plan` (read-only, PR) and `gha-deploy` (main only), called from `infra/bootstrap`
 - [ ] T017 [US2] `ci.yml`: ruff/mypy/pytest per service, web lint/test, gitleaks, Trivy
-- [ ] T018 [US2] `terraform.yml`: plan on PR posted as comment
+- [ ] T018 [US2] `terraform.yml`: plan on PR posted as comment (`-lock=false`, the role cannot write; the repo is public, so mask the account id)
 - [ ] T019 [US2] `deploy.yml` (start from the newest task definition revision, which is where Terraform puts env changes; drop the stub `command`; deploy MCP → registry-api → chat-api because of Service Connect): buildx arm64 matrix → ECR → migration one-off task → update services → wait stable; web build → S3 sync → invalidation
 - [ ] T020 [US2] Rollback test with a failing health check image
 

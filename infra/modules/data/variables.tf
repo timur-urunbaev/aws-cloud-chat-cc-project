@@ -51,3 +51,9 @@ variable "valkey_max_ecpu_per_second" {
     error_message = "ElastiCache Serverless does not accept a limit below 1000."
   }
 }
+
+variable "password_version" {
+  description = "Increase to generate a new database password. Services must then be redeployed."
+  type        = number
+  default     = 1
+}

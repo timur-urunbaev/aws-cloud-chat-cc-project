@@ -11,7 +11,7 @@ Full version: task T027. This part covers the first launch.
    scripts/preflight.sh
    ```
 
-3. Create the permanent resources: state bucket, OIDC provider, ECR, LLM key secrets.
+3. Create the permanent resources: state bucket, OIDC provider, CI roles, ECR, LLM key secrets.
 
    ```bash
    terraform -chdir=infra/bootstrap init
@@ -28,7 +28,7 @@ Full version: task T027. This part covers the first launch.
 5. Apply. **Billing starts here** (NAT, ALB, RDS, Fargate, Valkey, WAF).
 
    ```bash
-   time terraform -chdir=infra/envs/dev apply dev.tfplan
+   time caffeinate -is terraform -chdir=infra/envs/dev apply dev.tfplan
    curl -i "$(terraform -chdir=infra/envs/dev output -raw app_url)/api/healthz"
    ```
 
@@ -37,10 +37,17 @@ Full version: task T027. This part covers the first launch.
 6. Destroy the same day:
 
    ```bash
-   time terraform -chdir=infra/envs/dev destroy
+   time caffeinate -is terraform -chdir=infra/envs/dev destroy
    ```
 
 ## If something fails
 
+- Keep the Mac on power with the lid open: sleep breaks a running apply or destroy
+  (`Signature expired`, `no such host`), and what is left keeps costing money.
+  Run the same command again.
+- `Error acquiring the state lock` after a crash: check that no Terraform is running
+  anywhere, then `terraform -chdir=infra/envs/dev force-unlock <ID from the error>`.
+- `Still creating...` for much longer than usual: Terraform may be retrying a request
+  that AWS rejects. Look for the real error in CloudTrail event history.
 - An apply that stops halfway leaves billable resources. Fix and re-apply, or run destroy.
 - A saved plan may contain sensitive values: `*.tfplan` is git-ignored, do not share it.

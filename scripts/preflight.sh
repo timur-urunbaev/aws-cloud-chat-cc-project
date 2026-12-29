@@ -2,7 +2,7 @@
 # Checks an AWS account before the first `terraform apply`. Read-only.
 set -uo pipefail
 
-export AWS_REGION="${AWS_REGION:-us-east-1}" AWS_PAGER=""
+export AWS_REGION="${AWS_REGION:-ap-south-1}" AWS_PAGER=""
 failed=0
 
 ok() { echo "ok    $1"; }

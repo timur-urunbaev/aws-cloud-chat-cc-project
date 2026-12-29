@@ -28,7 +28,7 @@ ECR lives in `bootstrap/` so that images survive the nightly destroy of `envs/de
 Set once, after `bootstrap/`. Paste the key, press Enter, then Ctrl-D:
 
 ```bash
-aws secretsmanager put-secret-value --region us-east-1 --secret-id xop/llm/anthropic --secret-string file:///dev/stdin
+aws secretsmanager put-secret-value --region ap-south-1 --secret-id xop/llm/anthropic --secret-string file:///dev/stdin
 ```
 
 Same for `xop/llm/openai`. Then set `llm_provider = "anthropic"` in `envs/dev`. The

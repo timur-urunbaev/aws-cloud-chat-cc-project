@@ -19,7 +19,7 @@ An operator runs `terraform apply` in `infra/envs/dev` and gets a working Xop at
 
 **Why this priority**: Everything else runs on it; nightly destroy is the main cost lever.
 
-**Independent Test**: From an empty account (after bootstrap), apply → smoke test passes → destroy → Cost Explorer/Tag Editor show no remaining tagged resources except those of `infra/bootstrap` (state bucket, OIDC provider, ECR, LLM key secrets).
+**Independent Test**: From an empty account (after bootstrap), apply → smoke test passes → destroy → Cost Explorer/Tag Editor show no remaining tagged resources except those of `infra/bootstrap` (state bucket, OIDC provider, CI roles, ECR, LLM key secrets).
 
 **Acceptance Scenarios**:
 
@@ -66,7 +66,7 @@ toggled by a variable for E2.
 
 - CloudFront VPC origin unavailable or SSE buffered: fallback to public ALB restricted by the CloudFront origin-facing prefix list + secret header (variable `edge_mode = "public_alb"`).
 - Spot capacity unavailable: ECS does not fall back to FARGATE; it retries until Spot returns, and the affected MCP services stay down meanwhile. Accepted risk (2026-12-28). Mitigation: variable `mcp_capacity = "on_demand"`, set before the defense.
-- Avoid AZ `use1-az3` (not supported by CloudFront VPC origins).
+- If the region is ever `us-east-1`: avoid AZ `use1-az3` (not supported by CloudFront VPC origins).
 
 ## Requirements *(mandatory)*
 
@@ -79,7 +79,7 @@ toggled by a variable for E2.
 - **FR-005**: ALB idle timeout 300 s; target health check `/healthz`.
 - **FR-006**: ECS cluster with Container Insights, Service Connect namespace; each service has own task role and execution role; secrets via `valueFrom`.
 - **FR-007**: Capacity providers: chat-api base 1 on FARGATE; MCP servers on FARGATE_SPOT only, switchable to FARGATE with the variable `mcp_capacity` (`spot` by default, `on_demand` for the defense).
-- **FR-008**: RDS PostgreSQL 16 db.t4g.micro, gp3 20 GB, KMS, `manage_master_user_password`, backups 1 day, `multi_az` variable.
+- **FR-008**: RDS PostgreSQL 16 db.t4g.micro, gp3 20 GB, KMS, generated write-only password in Secrets Manager (`manage_master_user_password` fails in this account), backups 1 day, `multi_az` variable.
 - **FR-009**: ElastiCache Serverless Valkey with TLS and maximum limits (1 GB, 5000 ECPU/s) as a cost cap; no minimum limits, which are billed when idle.
 - **FR-010**: Cognito User Pool (Essentials: Managed Login is not available in Lite), app client with PKCE, Managed Login, `admins` group.
 - **FR-011**: Observability: log groups (14-day retention), EMF namespace `Xop`, dashboard, alarms → SNS email, CloudTrail, Budgets 50/80/100 %, cost allocation tag `component`.
@@ -96,6 +96,6 @@ toggled by a variable for E2.
 
 ## Assumptions
 
-- Region `us-east-1`; personal AWS account (R1 resolved 2026-12-27; Learner Lab is out of scope, no `use_lab_role` path). Paid plan and credits still to be confirmed in T001.
+- Region `ap-south-1`; personal AWS account (R1 resolved 2026-12-27; Learner Lab is out of scope, no `use_lab_role` path). Paid plan and credits still to be confirmed in T001.
 - Default `*.cloudfront.net` domain, no custom domain/ACM.
 - Single environment `dev` used for demo and experiments.

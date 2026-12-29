@@ -1,13 +1,7 @@
 # Runs offline: the provider is mocked, nothing is created in AWS.
 mock_provider "aws" {
-  mock_resource "aws_db_instance" {
-    defaults = {
-      master_user_secret = [{
-        secret_arn    = "arn:aws:secretsmanager:us-east-1:111122223333:secret:rds!db-1"
-        secret_status = "active"
-        kms_key_id    = "k"
-      }]
-    }
+  mock_resource "aws_secretsmanager_secret" {
+    defaults = { arn = "arn:aws:secretsmanager:us-east-1:111122223333:secret:xop-test/db-1" }
   }
   mock_resource "aws_elasticache_serverless_cache" {
     defaults = {
@@ -15,6 +9,8 @@ mock_provider "aws" {
     }
   }
 }
+
+mock_provider "random" {}
 
 variables {
   name                     = "xop-test"
@@ -35,8 +31,8 @@ run "postgres" {
   }
 
   assert {
-    condition     = aws_db_instance.this.manage_master_user_password && aws_db_instance.this.password == null
-    error_message = "The password must be managed by RDS, never set in Terraform."
+    condition     = aws_db_instance.this.password == null && aws_db_instance.this.password_wo_version == aws_secretsmanager_secret_version.db.secret_string_wo_version && try(length(aws_secretsmanager_secret_version.db.secret_string), 0) == 0
+    error_message = "The password must not be in state, and the database and the secret must change together."
   }
 
   assert {
@@ -55,8 +51,8 @@ run "postgres" {
   }
 
   assert {
-    condition     = output.db_secret_arn == "arn:aws:secretsmanager:us-east-1:111122223333:secret:rds!db-1"
-    error_message = "The module must export the generated secret."
+    condition     = output.db_secret_arn == "arn:aws:secretsmanager:us-east-1:111122223333:secret:xop-test/db-1" && aws_secretsmanager_secret.db.recovery_window_in_days == 0
+    error_message = "The module must export the secret, and destroy must free its name at once."
   }
 }
 

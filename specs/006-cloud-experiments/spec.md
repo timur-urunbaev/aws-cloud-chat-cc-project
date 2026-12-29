@@ -63,7 +63,7 @@ Attacks: prompt injection in a restaurant description, confirming another user's
 
 ### User Story 5 - E5 Region and latency (Priority: P3)
 
-From Tashkent, measure TTFB, time to first token and total time to `us-east-1` and a temporary `eu-central-1` stack (same Terraform, 1–2 h), with real model and Mock.
+From Tashkent, measure TTFB, time to first token and total time to `ap-south-1` and a temporary `eu-central-1` stack (same Terraform, 1–2 h), with real model and Mock.
 
 **Hypothesis**: network adds 100–150 ms, a small share of total response time dominated by LLM generation.
 

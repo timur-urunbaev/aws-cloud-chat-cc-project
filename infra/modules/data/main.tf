@@ -2,6 +2,10 @@
 # aws/secretsmanager): no monthly fee, and no keys left behind by the nightly
 # destroy.
 
+locals {
+  db_username = "xop"
+}
+
 # --- PostgreSQL ---
 
 resource "aws_db_subnet_group" "this" {
@@ -19,6 +23,8 @@ resource "aws_db_parameter_group" "this" {
   parameter {
     name  = "rds.force_ssl"
     value = "1"
+    # What AWS reports for this default. "immediate" shows a change in every plan.
+    apply_method = "pending-reboot"
   }
 
   tags = { component = "rds" }
@@ -26,6 +32,33 @@ resource "aws_db_parameter_group" "this" {
   lifecycle {
     create_before_destroy = true
   }
+}
+
+# Exists only during apply and is different in every run, so it goes only into
+# the secret. The database reads the secret back: if an apply stops halfway, the
+# next one still gives the database the password that was stored.
+ephemeral "random_password" "db" {
+  length  = 40
+  special = false
+}
+
+resource "aws_secretsmanager_secret" "db" {
+  name                    = "${var.name}/db"
+  description             = "PostgreSQL password"
+  recovery_window_in_days = 0 # otherwise the name stays taken after the nightly destroy
+
+  tags = { component = "rds" }
+}
+
+resource "aws_secretsmanager_secret_version" "db" {
+  secret_id                = aws_secretsmanager_secret.db.id
+  secret_string_wo         = ephemeral.random_password.db.result
+  secret_string_wo_version = var.password_version
+}
+
+ephemeral "aws_secretsmanager_secret_version" "db" {
+  secret_id  = aws_secretsmanager_secret.db.id
+  version_id = aws_secretsmanager_secret_version.db.version_id
 }
 
 resource "aws_db_instance" "this" {
@@ -42,10 +75,11 @@ resource "aws_db_instance" "this" {
   storage_encrypted = true
 
   db_name  = var.db_name
-  username = "xop"
-  # RDS generates the password and keeps it in Secrets Manager, so it never
-  # enters Terraform state. RDS also rotates it every 7 days.
-  manage_master_user_password = true
+  username = local.db_username
+  # Write-only: never saved to state. `manage_master_user_password` would be
+  # simpler, but in this account CreateDBInstance then fails with InternalFailure.
+  password_wo         = ephemeral.aws_secretsmanager_secret_version.db.secret_string
+  password_wo_version = var.password_version
 
   multi_az               = var.multi_az
   db_subnet_group_name   = aws_db_subnet_group.this.name

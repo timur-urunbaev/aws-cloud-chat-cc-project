@@ -4,40 +4,40 @@ mock_provider "aws" {
     defaults = { account_id = "111122223333" }
   }
   mock_data "aws_region" {
-    defaults = { region = "us-east-1" }
+    defaults = { region = "ap-south-1" }
   }
   mock_data "aws_availability_zones" {
-    defaults = { names = ["us-east-1a", "us-east-1b", "us-east-1c"] }
+    defaults = { names = ["ap-south-1a", "ap-south-1b", "ap-south-1c"] }
   }
   mock_data "aws_iam_policy_document" {
     defaults = { json = "{}" }
   }
   mock_data "aws_secretsmanager_secret" {
-    defaults = { arn = "arn:aws:secretsmanager:us-east-1:111122223333:secret:xop/llm/mock-abcdef" }
+    defaults = { arn = "arn:aws:secretsmanager:ap-south-1:111122223333:secret:xop/llm/mock-abcdef" }
   }
   mock_resource "aws_secretsmanager_secret" {
-    defaults = { arn = "arn:aws:secretsmanager:us-east-1:111122223333:secret:mock-abcdef" }
+    defaults = { arn = "arn:aws:secretsmanager:ap-south-1:111122223333:secret:mock-abcdef" }
   }
   mock_resource "aws_iam_role" {
     defaults = { arn = "arn:aws:iam::111122223333:role/mock" }
   }
   mock_resource "aws_cloudwatch_log_group" {
-    defaults = { arn = "arn:aws:logs:us-east-1:111122223333:log-group:mock" }
+    defaults = { arn = "arn:aws:logs:ap-south-1:111122223333:log-group:mock" }
   }
   mock_resource "aws_service_discovery_http_namespace" {
-    defaults = { arn = "arn:aws:servicediscovery:us-east-1:111122223333:namespace/ns-test" }
+    defaults = { arn = "arn:aws:servicediscovery:ap-south-1:111122223333:namespace/ns-test" }
   }
   mock_resource "aws_ecs_task_definition" {
-    defaults = { arn = "arn:aws:ecs:us-east-1:111122223333:task-definition/mock:1" }
+    defaults = { arn = "arn:aws:ecs:ap-south-1:111122223333:task-definition/mock:1" }
   }
   mock_resource "aws_lb" {
-    defaults = { arn = "arn:aws:elasticloadbalancing:us-east-1:111122223333:loadbalancer/app/mock/1" }
+    defaults = { arn = "arn:aws:elasticloadbalancing:ap-south-1:111122223333:loadbalancer/app/mock/1" }
   }
   mock_resource "aws_lb_listener" {
-    defaults = { arn = "arn:aws:elasticloadbalancing:us-east-1:111122223333:listener/app/mock/1/2" }
+    defaults = { arn = "arn:aws:elasticloadbalancing:ap-south-1:111122223333:listener/app/mock/1/2" }
   }
   mock_resource "aws_lb_target_group" {
-    defaults = { arn = "arn:aws:elasticloadbalancing:us-east-1:111122223333:targetgroup/mock/3" }
+    defaults = { arn = "arn:aws:elasticloadbalancing:ap-south-1:111122223333:targetgroup/mock/3" }
   }
   mock_resource "aws_s3_bucket" {
     defaults = { arn = "arn:aws:s3:::mock" }
@@ -55,17 +55,12 @@ mock_provider "aws" {
     }
   }
   mock_resource "aws_cognito_user_pool" {
-    defaults = { id = "us-east-1_TestPool1" }
+    defaults = { id = "ap-south-1_TestPool1" }
   }
   mock_resource "aws_db_instance" {
     defaults = {
       address = "db.test"
       port    = 5432
-      master_user_secret = [{
-        secret_arn    = "arn:aws:secretsmanager:us-east-1:111122223333:secret:rds!db-1"
-        secret_status = "active"
-        kms_key_id    = "k"
-      }]
     }
   }
   mock_resource "aws_elasticache_serverless_cache" {
@@ -97,7 +92,7 @@ run "defaults" {
   }
 
   assert {
-    condition     = one(data.aws_iam_policy_document.read_mcp_tokens.statement).resources == toset(["arn:aws:secretsmanager:us-east-1:111122223333:secret:xop-dev/mcp/*"])
+    condition     = one(data.aws_iam_policy_document.read_mcp_tokens.statement).resources == toset(["arn:aws:secretsmanager:ap-south-1:111122223333:secret:xop-dev/mcp/*"])
     error_message = "The APIs must read only MCP tokens at run time."
   }
 
@@ -120,7 +115,7 @@ run "real_images_and_llm" {
   }
 
   assert {
-    condition     = local.images["chat-api"].uri == "111122223333.dkr.ecr.us-east-1.amazonaws.com/xop/chat-api:abc123" && local.images["chat-api"].command == null && local.images["mcp-taxi"].command != null
+    condition     = local.images["chat-api"].uri == "111122223333.dkr.ecr.ap-south-1.amazonaws.com/xop/chat-api:abc123" && local.images["chat-api"].command == null && local.images["mcp-taxi"].command != null
     error_message = "Only services with a tag must switch to their real image."
   }
 

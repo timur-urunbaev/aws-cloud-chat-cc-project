@@ -6,7 +6,7 @@ Decisions are recorded in full as ADR-1…ADR-15 in the work plan
 | Decision | Chosen | Rejected alternatives | Why |
 |---|---|---|---|
 | Compute | ECS on Fargate, Graviton | EKS (~$73/mo control plane), Lambda (SSE, long LLM calls), EC2, App Runner (closed), ECS Express Mode | No control-plane fee, IAM per task, FIS/Service Connect integration |
-| Region | us-east-1, 2 AZ, skip use1-az3 | eu-central-1 | Cheapest, LLM APIs in US; verified by E5 |
+| Region | ap-south-1, 2 AZ (2026-12-28) | us-east-1 (cheaper, closer to the LLM APIs, but closed by an organization policy), eu-central-1 | Open in the account, closer to Tashkent; verified by E5 |
 | Network | private subnets + 1 NAT | public IPs per task, interface endpoints, NAT per AZ | Cheapest secure option; single NAT is a documented trade-off |
 | Edge | CloudFront + S3 OAC + VPC origin → internal ALB, SSE | API Gateway HTTP API, public ALB, WebSocket | Only CloudFront public; same-origin; fallback to public ALB with prefix list |
 | Service-to-service | Service Connect | ALB per service, Cloud Map DNS, App Mesh (deprecated) | Retries, outlier detection, per-service metrics |

@@ -14,8 +14,11 @@ output "db_name" {
 }
 
 output "db_secret_arn" {
-  description = "Secret with JSON keys `username` and `password`. Pass to ecs-service with `json_key`."
-  value       = aws_db_instance.this.master_user_secret[0].secret_arn
+  description = "Secret that holds the database password."
+  value       = aws_secretsmanager_secret.db.arn
+
+  # Tasks fail to start while the secret has no value.
+  depends_on = [aws_secretsmanager_secret_version.db]
 }
 
 output "valkey_host" {
@@ -26,4 +29,9 @@ output "valkey_host" {
 output "valkey_port" {
   description = "Valkey port."
   value       = aws_elasticache_serverless_cache.this.endpoint[0].port
+}
+
+output "db_username" {
+  description = "Database user."
+  value       = aws_db_instance.this.username
 }

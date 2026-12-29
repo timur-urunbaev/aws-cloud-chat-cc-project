@@ -86,8 +86,7 @@ resource "aws_s3_bucket_policy" "state" {
 
 # --- GitHub Actions OIDC ---
 
-# Grants nothing by itself. The gha-plan and gha-deploy roles, whose trust
-# policies are limited to this repo, come from modules/ci-oidc (T016).
+# Grants nothing by itself. The roles that trust it are in ci.tf.
 resource "aws_iam_openid_connect_provider" "github" {
   url            = "https://token.actions.githubusercontent.com"
   client_id_list = ["sts.amazonaws.com"]

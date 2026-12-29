@@ -28,6 +28,7 @@ locals {
     DB_HOST           = module.data.db_host
     DB_PORT           = tostring(module.data.db_port)
     DB_NAME           = module.data.db_name
+    DB_USERNAME       = module.data.db_username
     VALKEY_HOST       = module.data.valkey_host
     VALKEY_PORT       = tostring(module.data.valkey_port)
     VALKEY_CLUSTER    = "true"
@@ -35,8 +36,7 @@ locals {
   }
 
   api_secrets = {
-    DB_USERNAME        = { arn = module.data.db_secret_arn, json_key = "username" }
-    DB_PASSWORD        = { arn = module.data.db_secret_arn, json_key = "password" }
+    DB_PASSWORD        = { arn = module.data.db_secret_arn }
     INTERNAL_API_TOKEN = { arn = aws_secretsmanager_secret.internal_token.arn }
   }
 

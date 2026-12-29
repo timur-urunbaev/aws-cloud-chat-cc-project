@@ -16,7 +16,7 @@ terraform {
   #   terraform init -backend-config="bucket=<state_bucket output of bootstrap>"
   backend "s3" {
     key          = "envs/dev/terraform.tfstate"
-    region       = "us-east-1"
+    region       = "ap-south-1"
     encrypt      = true
     use_lockfile = true
   }

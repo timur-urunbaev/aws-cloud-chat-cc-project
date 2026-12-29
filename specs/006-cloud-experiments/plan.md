@@ -19,7 +19,7 @@ runner hitting chat-api with each model configured via env var.
 
 **Testing**: dry-run mode for each script against local docker-compose
 
-**Target Platform**: AWS us-east-1 (+ temporary eu-central-1 for E5)
+**Target Platform**: AWS ap-south-1 (+ a temporary second region for E5, which the organization policy must allow first)
 
 **Project Type**: scripts
 

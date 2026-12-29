@@ -20,8 +20,8 @@ Every service answers `GET /healthz` with 200 and without touching the database.
 | `AUTH_MODE` | env | `cognito` in AWS, `dev` locally |
 | `COGNITO_ISSUER` | env | keys at `<issuer>/.well-known/jwks.json` |
 | `COGNITO_CLIENT_ID` | env | must match the token's `client_id` / `aud` |
-| `DB_HOST`, `DB_PORT`, `DB_NAME` | env | TLS required |
-| `DB_USERNAME`, `DB_PASSWORD` | secret | rotated every 7 days, read at start |
+| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME` | env | TLS required |
+| `DB_PASSWORD` | secret | not rotated automatically, read at start |
 | `VALKEY_HOST`, `VALKEY_PORT` | env | |
 | `VALKEY_TLS`, `VALKEY_CLUSTER` | env | both `true` in AWS: use `RedisCluster` |
 | `INTERNAL_API_TOKEN` | secret | `chat-api` sends it as a bearer token to `/api/registry/internal/*`; `registry-api` rejects calls without it |
