@@ -78,7 +78,10 @@ the environment is destroyed, the plan lists every resource as new.
   (`Signature expired`, `no such host`), and what is left keeps costing money.
   Run the same script again.
 - Valkey ends in `create-failed`: the reason is in
-  `aws elasticache describe-events --duration 60`.
+  `aws elasticache describe-events --duration 60`. "You do not have permissions to
+  create a VPC endpoint" although you are an administrator: the login session is too
+  old (seen on a session of four days; a new one fixed it). Sign out of the AWS console
+  and in again, run `aws logout` and `aws login`, then start again.
 - `Error acquiring the state lock` after a crash: check that no Terraform is running
   anywhere, then `terraform -chdir=infra/envs/dev force-unlock <ID from the error>`.
 - `Still creating...` for much longer than usual: Terraform may be retrying a request
