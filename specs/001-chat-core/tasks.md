@@ -8,30 +8,33 @@ description: "Tasks for 001-chat-core"
 
 **Tests**: Included. Contract tests and security tests are required by the constitution (principle VIII).
 
-**Owner**: Kamilla (application); Timur reviews.
+**Owner**: Timur (since 2027-01-01).
 
 ## Format: `[ID] [P?] [Story] Description`
 
 ## Phase 1: Setup
 
-- [ ] T001 Create monorepo skeleton: `services/`, `web/`, `infra/`, `loadtest/`, `docs/`, `.github/workflows/`, `specs/`
-- [ ] T002 Initialize `services/chat-api` with uv/pyproject (FastAPI, SQLAlchemy, Alembic, redis, anthropic, openai, sse-starlette, aws-embedded-metrics)
-- [ ] T003 [P] Configure ruff, mypy, pytest, pre-commit in `services/chat-api/pyproject.toml`
-- [ ] T004 [P] Write `docker-compose.yml` with postgres:16, valkey:8, chat-api (hot reload)
-- [ ] T005 [P] ARM64 non-root `services/chat-api/Dockerfile` on python:3.12-slim
+- [X] T001 Create monorepo skeleton: `services/`, `web/`, `infra/`, `loadtest/`, `docs/`, `.github/workflows/`, `specs/`
+- [X] T002 Initialize `services/chat-api` with uv/pyproject (FastAPI, SQLAlchemy, Alembic, redis, anthropic, openai, sse-starlette, aws-embedded-metrics)
+  - `anthropic`, `openai` and `sse-starlette` are added with the code that uses them (T019, T022, T030).
+- [X] T003 [P] Configure ruff, mypy, pytest, pre-commit in `services/chat-api/pyproject.toml`
+  - No pre-commit: `.github/workflows/ci.yml` runs the same checks.
+- [X] T004 [P] Write `docker-compose.yml` with postgres:16, valkey:8, chat-api (hot reload)
+- [X] T005 [P] ARM64 non-root `services/chat-api/Dockerfile` on python:3.12-slim
 
 ## Phase 2: Foundational
 
-- [ ] T006 Settings via pydantic-settings in `app/config.py` (secrets read from env injected by ECS `valueFrom`)
-- [ ] T007 Async DB session + SQLAlchemy models for users, conversations, messages, provider_prices in `app/db/`
-- [ ] T008 Alembic initial migration + seed provider_prices in `migrations/`
-- [ ] T009 [P] Cognito JWKS validation + user upsert dependency in `app/auth/jwt.py` (dev mode with static JWKS)
-- [ ] T010 [P] Structured JSON logging with request_id/conversation_id middleware in `app/telemetry/logging.py`
-- [ ] T011 [P] EMF metrics helper in `app/telemetry/metrics.py`
-- [ ] T012 [P] Valkey client (TLS in AWS) and rate limiter in `app/limits/ratelimit.py`
-- [ ] T013 `/healthz` endpoint without DB dependency
-- [ ] T014 `LLMProvider` protocol, `StreamChunk`, `Usage` types in `app/llm/base.py`
-- [ ] T015 [P] `MockProvider` with configurable latency, token count and failure injection in `app/llm/mock.py`
+- [X] T006 Settings via pydantic-settings in `app/config.py` (secrets read from env injected by ECS `valueFrom`)
+- [X] T007 Async DB session + SQLAlchemy models for users, conversations, messages, provider_prices in `app/db/`
+- [X] T008 Alembic initial migration + seed provider_prices in `migrations/`
+- [X] T009 [P] Cognito JWKS validation + user upsert dependency in `app/auth/jwt.py` (dev mode with static JWKS)
+- [X] T010 [P] Structured JSON logging with request_id/conversation_id middleware in `app/telemetry/logging.py`
+- [X] T011 [P] EMF metrics helper in `app/telemetry/metrics.py`
+- [X] T012 [P] Valkey client (TLS in AWS) and rate limiter in `app/limits/ratelimit.py`
+  - The limiter is ready and tested; T022 calls it.
+- [X] T013 `/healthz` endpoint without DB dependency
+- [X] T014 `LLMProvider` protocol, `StreamChunk`, `Usage` types in `app/llm/base.py`
+- [X] T015 [P] `MockProvider` with configurable latency, token count and failure injection in `app/llm/mock.py`
 
 **Checkpoint**: service boots locally and in ECS, authenticates, health check green.
 
@@ -57,7 +60,7 @@ description: "Tasks for 001-chat-core"
 - [ ] T025 [P] [US2] Authorization tests: user A cannot read/modify user B's conversations in `tests/integration/test_isolation.py`
 - [ ] T026 [US2] CRUD endpoints list/create/get/rename/delete in `app/api/conversations.py`
 - [ ] T027 [US2] Title + one-line summary generation after first exchange (cheap model call, async)
-- [ ] T028 [US2] `GET/PATCH /me` with language preference
+- [X] T028 [US2] `GET/PATCH /me` with language preference
 
 ## Phase 5: User Story 3 - Provider fallback (P2)
 
@@ -69,7 +72,7 @@ description: "Tasks for 001-chat-core"
 ## Phase 6: User Story 4 - Cost accounting (P3)
 
 - [ ] T033 [P] [US4] Unit tests for cost calculation incl. cached tokens in `tests/unit/test_pricing.py`
-- [ ] T034 [US4] Pricing service in `app/billing/pricing.py`; CostUSD EMF metric by provider/model
+- [ ] T034 [US4] (Haiku: ×5 above 100k prompt tokens, cache writes ×1.25) Pricing service in `app/billing/pricing.py`; CostUSD EMF metric by provider/model
 - [ ] T035 [US4] Per-conversation token budget check (429 + localized message)
 - [ ] T036 [US4] `GET /admin/usage` (admins group only)
 

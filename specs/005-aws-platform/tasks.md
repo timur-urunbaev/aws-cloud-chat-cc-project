@@ -37,6 +37,7 @@ description: "Tasks for 005-aws-platform"
 
 - [X] T016 [US2] `modules/ci-oidc`: `gha-plan` (read-only, PR) and `gha-deploy` (main only), called from `infra/bootstrap`
 - [ ] T017 [US2] `ci.yml`: ruff/mypy/pytest per service, web lint/test, gitleaks, Trivy
+  - 2027-01-01: lint, types, tests and image build for `chat-api`. Still to do: gitleaks, Trivy, web.
 - [X] T018 [US2] `terraform.yml`: plan on PR posted as comment (`-lock=false`, the role cannot write; the repo is public, so mask the account id)
 - [ ] T019 [US2] `deploy.yml` (start from the newest task definition revision, which is where Terraform puts env changes; drop the stub `command`; deploy MCP → registry-api → chat-api because of Service Connect): buildx arm64 matrix → ECR → migration one-off task → update services → wait stable; web build → S3 sync → invalidation
   - Written 2027-01-01: `deploy.yml` and `scripts/deploy.py`, tested against a fake AWS. Still to do: a deploy of the first real image to a running `dev`.

@@ -1,0 +1,69 @@
+import asyncio
+import json
+
+import httpx
+import pytest
+
+from tests.conftest import alembic, bearer
+
+
+async def test_healthz(client: httpx.AsyncClient) -> None:
+    for path in ("/healthz", "/api/healthz"):
+        assert (await client.get(path)).status_code == 200
+
+
+@pytest.mark.parametrize("headers", [{}, {"Authorization": "Bearer x"}, {"Authorization": "Basic x"}])
+async def test_unauthorized(client: httpx.AsyncClient, headers: dict[str, str]) -> None:
+    response = await client.get("/api/me", headers=headers)
+    assert response.status_code == 401
+    assert response.json()["code"] == "unauthorized"
+
+
+async def test_profile(client: httpx.AsyncClient) -> None:
+    created = (await client.get("/api/me", headers=bearer("alice"))).json()
+    assert (created["language"], created["role"], created["display_name"]) == ("uz", "user", None)
+    changed = await client.patch(
+        "/api/me", headers=bearer("alice"), json={"language": "ru", "display_name": " A "}
+    )
+    assert changed.json() == {**created, "language": "ru", "display_name": "A"}
+    assert (await client.get("/api/me", headers=bearer("alice"))).json() == changed.json()
+    assert (await client.get("/api/me", headers=bearer("bob"))).json()["id"] != created["id"]
+
+
+@pytest.mark.parametrize("body", [{"language": "de"}, {"display_name": " "}, {"display_name": "x" * 101}])
+async def test_bad_profile(client: httpx.AsyncClient, body: dict[str, str]) -> None:
+    assert (await client.patch("/api/me", headers=bearer("alice"), json=body)).status_code == 422
+
+
+async def test_role_follows_the_token(client: httpx.AsyncClient) -> None:
+    roles = [
+        (await client.get("/api/me", headers=bearer("carol", admin=admin))).json()["role"]
+        for admin in (False, True, False)
+    ]
+    assert roles == ["user", "admin", "user"]
+    await client.patch("/api/me", headers=bearer("carol"), json={"role": "admin"})
+    assert (await client.get("/api/me", headers=bearer("carol"))).json()["role"] == "user"
+
+
+async def test_simultaneous_first_requests(client: httpx.AsyncClient) -> None:
+    responses = await asyncio.gather(*(client.get("/api/me", headers=bearer("dave")) for _ in range(10)))
+    assert {r.status_code for r in responses} == {200}
+    assert len({r.json()["id"] for r in responses}) == 1
+
+
+async def test_request_log(client: httpx.AsyncClient, capsys: pytest.CaptureFixture[str]) -> None:
+    response = await client.get("/api/me", headers=bearer("alice"))
+    await client.get("/healthz")
+    records = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
+    assert [r["event"] for r in records] == ["request"]
+    assert records[0]["request_id"] == response.headers["x-request-id"]
+    assert (records[0]["status"], records[0]["user_id"]) == (200, response.json()["id"])
+
+
+def test_models_match_migrations(servers: None) -> None:
+    alembic("check")
+
+
+def test_migration_can_be_undone(servers: None) -> None:
+    alembic("downgrade", "base")
+    alembic("upgrade", "head")
