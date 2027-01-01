@@ -34,6 +34,12 @@ locals {
     VALKEY_PORT       = tostring(module.data.valkey_port)
     VALKEY_CLUSTER    = "true"
     VALKEY_TLS        = "true"
+
+    # By default aws-embedded-metrics sends metrics to a CloudWatch agent when it
+    # runs on ECS. There is none, so they would be lost. `local` prints them to
+    # the log, and CloudWatch turns them into metrics.
+    AWS_EMF_ENVIRONMENT = "local"
+    AWS_EMF_NAMESPACE   = "Xop"
   }
 
   api_secrets = {

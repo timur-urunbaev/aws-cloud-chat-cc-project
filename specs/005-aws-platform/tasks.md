@@ -45,6 +45,7 @@ description: "Tasks for 005-aws-platform"
 ## Phase 5: User Story 3 - Observability & cost (P2)
 
 - [ ] T021 [US3] `modules/observability`: log groups 14 d, dashboard (ALB, ECS, EMF `Xop` metrics), alarms (5xx, p95, CostUSD/h) → SNS email
+  - Written 2027-01-01. The topic is in `infra/bootstrap`, so its email is confirmed once. Charts and the 5xx formula checked on metrics of a real run. Still to do: apply, confirm the email, force 5xx in a running `dev` and get the alert.
 - [ ] T022 [US3] CloudTrail, Budgets 50/80/100 % of $100, activate `component` cost allocation tag
   - Done 2026-12-29: CloudTrail and the budget, in `infra/bootstrap`. The budget is yearly because the $100 is for the whole course.
   - Open, manual: activate the tags in the organization's management account (`docs/runbook.md`); a member account is not allowed to.

@@ -18,3 +18,8 @@ output "web_config" {
     login_url       = module.auth.login_url
   }
 }
+
+output "dashboard_url" {
+  description = "CloudWatch dashboard."
+  value       = module.observability.dashboard_url
+}

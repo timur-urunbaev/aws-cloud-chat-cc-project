@@ -57,6 +57,15 @@ run "budget" {
   }
 }
 
+run "alerts" {
+  command = plan
+
+  assert {
+    condition     = aws_sns_topic.alerts.name == "xop-alerts" && aws_sns_topic_subscription.email.endpoint == "alerts@example.com"
+    error_message = "envs/dev expects the topic xop-alerts, and it needs a recipient."
+  }
+}
+
 run "cloudtrail" {
   command = plan
 

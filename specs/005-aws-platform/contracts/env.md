@@ -41,6 +41,7 @@ then AWS runs a stub.
 | `VALKEY_HOST`, `VALKEY_PORT` | env | |
 | `VALKEY_TLS`, `VALKEY_CLUSTER` | env | both `true` in AWS: use `RedisCluster` |
 | `INTERNAL_API_TOKEN` | secret | `chat-api` sends it as a bearer token to `/api/registry/internal/*`; `registry-api` rejects calls without it |
+| `AWS_EMF_ENVIRONMENT`, `AWS_EMF_NAMESPACE` | env | read by `aws-embedded-metrics`, see Metrics |
 | `MCP_TOKEN_PREFIX` | env | `xop-dev/mcp/`. The token of `mcp-taxi` is the secret `xop-dev/mcp/mcp-taxi` |
 
 MCP tokens are read at run time with `secretsmanager:GetSecretValue`, allowed only
@@ -67,6 +68,33 @@ a server registered live must be stored under the same prefix.
 | Variable | Source | Notes |
 |---|---|---|
 | `MCP_AUTH_TOKEN` | secret | the only bearer token the server accepts |
+
+## Metrics
+
+`aws-embedded-metrics` prints metrics to stdout as JSON, one line each, and CloudWatch
+turns them into metrics. Keep `AWS_EMF_ENVIRONMENT=local`: on ECS the library otherwise
+sends them to an agent that does not exist, and they are lost.
+
+The dashboard and the alarms find a metric only with exactly these names and dimension
+sets. Call `set_dimensions(...)`, which also removes the default dimensions of the
+library. `environment` is the value of `ENVIRONMENT`.
+
+| Metric | Unit | Dimension sets |
+|---|---|---|
+| `CostUSD` | None | `[environment]`, `[environment, provider]`, `[environment, provider, model]` |
+| `TokensIn`, `TokensOut`, `TokensCached` | Count | `[environment, provider]` |
+| `LLMLatency`, `TTFT` | Milliseconds | `[environment, provider]` |
+| `LLMFallback` | Count | `[environment]` |
+| `ActiveStreams` | Count | `[environment]`, once a minute from every task, also when 0 |
+| `ToolLatency` | Milliseconds | `[environment, service]`, `[environment, service, tool]` |
+| `ToolErrors` | Count | `[environment, service]`, `[environment, service, tool]` |
+| `ConfirmationsRequested`, `ConfirmationsAccepted`, `PaymentsBlocked` | Count | `[environment]` |
+
+Every new combination of values is a metric that costs money: never use user,
+conversation or request ids as dimensions. They belong in the log line.
+
+A chat stream must send its response headers at once, before the first token. The p95
+alarm measures the time to the headers.
 
 ## Web app
 
