@@ -59,6 +59,8 @@ AWS directly whether anything billable is left. Exit code 0 means nothing is.
 - `--yes` skips the question.
 - Both are safe to run again after a failure. `morning-up.sh` creates again what failed
   and refuses if something that works would be destroyed.
+- `ExpiredToken` in the middle of a run: the AWS login ran out. Check it with
+  `aws sts get-caller-identity`, log in again if needed (`aws login`), run the script again.
 - `WARN AWS rejected a request` during an apply: Terraform may be retrying it in
   silence. If the same resource stays at `Still creating...`, press Ctrl+C once and wait.
 
