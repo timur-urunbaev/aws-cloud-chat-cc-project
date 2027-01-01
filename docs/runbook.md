@@ -55,6 +55,21 @@ AWS directly whether anything billable is left. Exit code 0 means nothing is.
 - `WARN AWS rejected a request` during an apply: Terraform may be retrying it in
   silence. If the same resource stays at `Still creating...`, press Ctrl+C once and wait.
 
+## Monitoring
+
+`terraform -chdir=infra/envs/dev output -raw dashboard_url` opens the dashboard. The
+charts for LLM, tools and streams stay empty until the services send their metrics.
+
+| Alarm | Fires when |
+|---|---|
+| `xop-dev-api-5xx` | at least 20 errors and more than 5 % of requests in 5 minutes |
+| `xop-dev-api-p95` | `chat-api` p95 above 3 s in 3 of 5 minutes |
+| `xop-dev-llm-cost` | LLM calls above $1 in an hour |
+
+They write to the SNS topic `xop-alerts` from `infra/bootstrap`, which sends an email to
+`alert_email`. Confirm the subscription once with the link in the first email. There is
+no email when an alarm ends.
+
 ## Cost by component
 
 Only the management account of the AWS organization can activate cost allocation tags.

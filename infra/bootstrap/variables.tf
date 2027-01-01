@@ -33,7 +33,7 @@ variable "github_repository" {
 }
 
 variable "alert_email" {
-  description = "Address for budget alerts. Set it in local.auto.tfvars, which is not committed: the repository is public."
+  description = "Address for budget alerts and alarms. Set it in local.auto.tfvars, which is not committed: the repository is public."
   type        = string
   sensitive   = true
 
