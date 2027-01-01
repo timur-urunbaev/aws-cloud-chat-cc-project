@@ -7,9 +7,11 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import CheckConstraint, ForeignKey, Index, Numeric, func, text
+from sqlalchemy import CheckConstraint, ForeignKey, Index, Numeric, String, func, text
 from sqlalchemy.dialects.postgresql import JSONB, TIMESTAMP
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+
+from app.llm.base import Language
 
 
 def uuid7() -> uuid.UUID:
@@ -37,7 +39,7 @@ class User(Base):
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid7)
     cognito_sub: Mapped[str] = mapped_column(unique=True)
     display_name: Mapped[str | None]
-    language: Mapped[str] = mapped_column(server_default="uz")
+    language: Mapped[Language] = mapped_column(String, server_default="uz")
     role: Mapped[str] = mapped_column(server_default="user")
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 

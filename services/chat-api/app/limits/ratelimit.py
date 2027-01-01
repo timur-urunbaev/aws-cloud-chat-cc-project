@@ -33,7 +33,7 @@ class RateLimiter:
         self.valkey = valkey
         self.per_minute = per_minute
 
-    async def check(self, user_id: uuid.UUID) -> None:
+    async def check(self, user_id: uuid.UUID, language: str) -> None:
         """Counts one message. Raises 429 above the limit."""
         minute, second = divmod(int(time.time()), 60)
         key = f"rl:user:{user_id}:{minute}"
@@ -47,9 +47,4 @@ class RateLimiter:
             log.warning("rate_limit_skipped", error=repr(error))
             return
         if count > self.per_minute:
-            raise ApiError(
-                429,
-                "rate_limited",
-                "Too many messages. Try again in a minute.",
-                {"Retry-After": str(60 - second)},
-            )
+            raise ApiError(429, "rate_limited", language, {"Retry-After": str(60 - second)})

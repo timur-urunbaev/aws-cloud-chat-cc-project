@@ -98,7 +98,7 @@ class CognitoVerifier:
         except httpx.HTTPError as error:
             # Not the client's fault, and not cached: the next request tries again.
             log.error("jwks_unavailable", error=repr(error))
-            raise ApiError(503, "auth_unavailable", "Sign-in cannot be checked right now.") from error
+            raise ApiError(503, "auth_unavailable") from error
         self.keys = {key.key_id: key for key in jwt.PyJWKSet.from_dict(response.json()).keys if key.key_id}
         self.loaded_at = time.monotonic()
 
@@ -117,9 +117,7 @@ async def current_user(request: Request, session: Session) -> User:
         who = await request.app.state.verifier.verify(token)
     except InvalidTokenError as error:
         log.info("unauthorized", reason=str(error))
-        raise ApiError(
-            401, "unauthorized", "Sign in again.", headers={"WWW-Authenticate": "Bearer"}
-        ) from error
+        raise ApiError(401, "unauthorized", headers={"WWW-Authenticate": "Bearer"}) from error
 
     role = "admin" if who.is_admin else "user"
     user = await session.scalar(select(User).where(User.cognito_sub == who.sub))

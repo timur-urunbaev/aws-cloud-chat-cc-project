@@ -5,13 +5,14 @@ import pytest
 from app.llm.base import ChatMessage, ChatRequest, LLMError, LLMProvider
 from app.llm.mock import MockProvider
 
-REQUEST = ChatRequest(system="s" * 40, messages=[ChatMessage("user", [{"type": "text", "text": "t" * 40}])])
+REQUEST = ChatRequest("s" * 40, "ru", [ChatMessage("user", [{"type": "text", "text": "t" * 40}])])
 
 
 async def test_stream() -> None:
     provider: LLMProvider = MockProvider(first_token_seconds=0, token_seconds=0, tokens=5)
     chunks = [chunk async for chunk in provider.stream(REQUEST)]
     assert all(chunk.text for chunk in chunks[:5])
+    assert chunks[0].text == "Это "
     assert chunks[-1].stop_reason == "end"
     assert chunks[-1].usage is not None
     assert (chunks[-1].usage.tokens_in, chunks[-1].usage.tokens_out) == (20, 5)

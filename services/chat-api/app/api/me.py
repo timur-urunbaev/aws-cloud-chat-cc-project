@@ -8,10 +8,9 @@ from pydantic import BaseModel, ConfigDict, StringConstraints
 
 from app.auth.jwt import CurrentUser
 from app.db.session import Session
+from app.llm.base import Language
 
 router = APIRouter()
-
-Language = Literal["uz", "ru", "en"]
 
 
 class Me(BaseModel):

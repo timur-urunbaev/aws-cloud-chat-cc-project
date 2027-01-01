@@ -31,7 +31,13 @@ class Settings(BaseSettings):
     valkey_cluster: bool = True
 
     llm_provider: Literal["mock", "anthropic"] = "mock"
+    # Experiments change these to imitate a slow or a talkative model.
+    mock_first_token_seconds: float = 0.3
+    mock_token_seconds: float = 0.02
+    mock_tokens: int = 60
+
     messages_per_minute: int = 20
+    heartbeat_seconds: float = 15
 
     @model_validator(mode="after")
     def check_auth(self) -> Self:

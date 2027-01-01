@@ -6,7 +6,12 @@ from dataclasses import dataclass
 
 from app.llm.base import ChatRequest, LLMError, StreamChunk, Usage
 
-WORDS = ["Bu", "sinov", "javobi.", "Это", "тестовый", "ответ.", "This", "is", "a", "test", "reply."]
+# Answers in the language of the request, so that tests can see it arrive.
+WORDS = {
+    "uz": ["Bu", "sinov", "javobi."],
+    "ru": ["Это", "тестовый", "ответ."],
+    "en": ["This", "is", "a", "test", "reply."],
+}
 
 
 @dataclass
@@ -21,13 +26,14 @@ class MockProvider:
     model: str = "mock-1"
 
     async def stream(self, request: ChatRequest) -> AsyncIterator[StreamChunk]:
+        words = WORDS[request.language]
         await asyncio.sleep(self.first_token_seconds)
         for i in range(self.tokens):
             if i == self.fail_after:
                 raise LLMError("mock failure")
             if i > 0:
                 await asyncio.sleep(self.token_seconds)
-            yield StreamChunk(text=WORDS[i % len(WORDS)] + " ")
+            yield StreamChunk(text=words[i % len(words)] + " ")
         yield StreamChunk(usage=Usage(self.count_input(request), self.tokens), stop_reason="end")
 
     @staticmethod

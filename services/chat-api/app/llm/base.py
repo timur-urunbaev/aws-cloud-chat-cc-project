@@ -4,6 +4,8 @@ from collections.abc import AsyncIterator, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Literal, Protocol
 
+type Language = Literal["uz", "ru", "en"]
+
 
 @dataclass(frozen=True)
 class Usage:
@@ -12,6 +14,13 @@ class Usage:
     tokens_in: int = 0
     tokens_out: int = 0
     tokens_cached: int = 0
+
+    def __add__(self, other: "Usage") -> "Usage":
+        return Usage(
+            self.tokens_in + other.tokens_in,
+            self.tokens_out + other.tokens_out,
+            self.tokens_cached + other.tokens_cached,
+        )
 
 
 @dataclass(frozen=True)
@@ -40,6 +49,7 @@ class ChatMessage:
 @dataclass(frozen=True)
 class ChatRequest:
     system: str
+    language: Language
     messages: Sequence[ChatMessage]
     tools: Sequence[dict[str, Any]] = field(default_factory=tuple)
     max_tokens: int = 1024

@@ -15,7 +15,7 @@ CloudWatch EMF metrics.
 
 **Language/Version**: Python 3.12
 
-**Primary Dependencies**: FastAPI, uvicorn, sse-starlette, Pydantic v2, SQLAlchemy 2 (async, asyncpg), Alembic, redis-py (asyncio, TLS), anthropic SDK, openai SDK, python-jose/pyjwt (JWKS), aws-embedded-metrics, structlog
+**Primary Dependencies**: FastAPI, uvicorn, Pydantic v2, SQLAlchemy 2 (async, asyncpg), Alembic, redis-py (asyncio, TLS), anthropic SDK, openai SDK, python-jose/pyjwt (JWKS), aws-embedded-metrics, structlog
 
 **Storage**: RDS for PostgreSQL 16 (db.t4g.micro), ElastiCache Serverless for Valkey
 
