@@ -35,8 +35,8 @@ then AWS runs a stub.
 |---|---|---|
 | `AUTH_MODE` | env | `cognito` in AWS, `dev` locally |
 | `COGNITO_ISSUER` | env | keys at `<issuer>/.well-known/jwks.json` |
-| `COGNITO_CLIENT_ID` | env | must match the token's `client_id` / `aud` |
-| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME` | env | TLS required |
+| `COGNITO_CLIENT_ID` | env | must match `client_id` of the token; the APIs accept only access tokens, not id tokens |
+| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME` | env | TLS required, checked against the RDS certificates in the image. `DB_TLS=false` only locally |
 | `DB_PASSWORD` | secret | not rotated automatically, read at start |
 | `VALKEY_HOST`, `VALKEY_PORT` | env | |
 | `VALKEY_TLS`, `VALKEY_CLUSTER` | env | both `true` in AWS: use `RedisCluster` |

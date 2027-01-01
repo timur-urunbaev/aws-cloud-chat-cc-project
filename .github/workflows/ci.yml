@@ -1,0 +1,54 @@
+name: ci
+
+on:
+  pull_request:
+    paths: ["services/**", "fixtures/**", ".dockerignore", ".github/workflows/ci.yml"]
+  push:
+    branches: [main]
+    paths: ["services/**", "fixtures/**", ".dockerignore", ".github/workflows/ci.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  service:
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [chat-api]
+    name: ${{ matrix.service }}
+    runs-on: ubuntu-24.04-arm # like the tasks in AWS
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: services/${{ matrix.service }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.14.0
+          enable-cache: true
+          cache-dependency-glob: services/${{ matrix.service }}/uv.lock
+
+      - name: Install
+        run: uv sync --frozen
+
+      - name: Lint
+        run: |
+          uv run ruff check --output-format=github .
+          uv run ruff format --check .
+
+      - name: Types
+        run: uv run mypy
+
+      # Starts Postgres and Valkey in containers.
+      - name: Tests
+        run: uv run pytest
+
+      - name: Image
+        run: docker build --file Dockerfile --tag ${{ matrix.service }} ../..

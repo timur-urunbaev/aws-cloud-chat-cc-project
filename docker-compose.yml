@@ -1,0 +1,46 @@
+# Local development. Nothing here is used in AWS. See specs/001-chat-core/quickstart.md.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: xop
+      POSTGRES_PASSWORD: xop # local only
+      POSTGRES_DB: xop
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["postgres:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "xop"]
+      interval: 2s
+      retries: 20
+
+  valkey:
+    image: valkey/valkey:8-alpine
+    ports: ["127.0.0.1:6379:6379"]
+
+  chat-api:
+    build:
+      context: .
+      dockerfile: services/chat-api/Dockerfile
+    command: ["uvicorn", "app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "app", "--no-access-log"]
+    environment:
+      ENVIRONMENT: local
+      AUTH_MODE: dev
+      DB_HOST: postgres
+      DB_NAME: xop
+      DB_USERNAME: xop
+      DB_PASSWORD: xop
+      DB_TLS: "false"
+      VALKEY_HOST: valkey
+      VALKEY_TLS: "false"
+      VALKEY_CLUSTER: "false"
+      LLM_PROVIDER: ${LLM_PROVIDER:-mock}
+      AWS_EMF_ENVIRONMENT: local
+      AWS_EMF_NAMESPACE: Xop
+    ports: ["127.0.0.1:8000:8000"]
+    volumes: ["./services/chat-api/app:/app/app:ro"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      valkey: { condition: service_started }
+
+volumes:
+  postgres:
