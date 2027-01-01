@@ -11,15 +11,18 @@ connect
 summary=$(make_plan) || { echo "$summary"; exit 1; }
 log "$summary"
 
+# A resource whose creation failed is "tainted": replacing it loses nothing.
+failed=$(grep -cE '^  # .* is tainted, so (it )?must be replaced' "$LOG_DIR/plan.txt")
 case "$summary" in
   "No changes"*) ;;
-  *" 0 to destroy."*)
+  *" $failed to destroy."*)
+    [ "$failed" = 0 ] || log "creates again what failed last time: $failed"
     confirm "Create dev? It costs about \$0.19 an hour until nightly-down.sh."
     apply_plan
     ;;
   *)
     grep -E '^  # .*(destroyed|replaced)' "$LOG_DIR/plan.txt"
-    die "the plan destroys something. After a failed start, run nightly-down.sh first. Otherwise review it and apply by hand."
+    die "the plan destroys something that works. Review it and apply by hand, or run nightly-down.sh first."
     ;;
 esac
 

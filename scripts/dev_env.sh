@@ -78,7 +78,8 @@ make_plan() {
 }
 
 # Terraform retries some rejected requests without a word, for up to an hour.
-# CloudTrail shows them a few minutes later.
+# CloudTrail shows them a few minutes later. Two kinds are normal and skipped:
+# the provider removes default egress rules twice, CloudFront tries IPv6 first.
 report_rejected() {
   local since=$1 seen="$LOG_DIR/seen"
   : >"$seen"
@@ -90,13 +91,29 @@ report_rejected() {
       | sort -u | while IFS= read -r line; do
         grep -qxF -- "$line" "$seen" && continue
         echo "$line" >>"$seen"
+        [[ $line == RevokeSecurityGroupEgress:*NotFound* || $line == AssignIpv6Addresses:* ]] && continue
         log "WARN  AWS rejected a request: $line"
       done
   done
 }
 
+# A cache whose creation failed stays in AWS, but Terraform forgets it: the name is
+# taken and destroy leaves it behind. It never worked, so it holds no data.
+drop_failed_cache() {
+  local query="ServerlessCaches[?ServerlessCacheName=='$NAME'].Status"
+  [ "$(aws elasticache describe-serverless-caches --query "$query" --output text 2>/dev/null)" = create-failed ] || return 0
+  log "removing the Valkey cache whose creation failed"
+  aws elasticache delete-serverless-cache --serverless-cache-name "$NAME" >/dev/null || die "could not delete the failed cache"
+  for _ in $(seq 1 40); do
+    [ -z "$(aws elasticache describe-serverless-caches --query "$query" --output text)" ] && return 0
+    sleep "${HEALTH_DELAY:-5}"
+  done
+  die "the failed cache is still being deleted, try again in a few minutes"
+}
+
 # Applies the saved plan. Prints progress once a minute.
 apply_plan() {
+  drop_failed_cache
   local out="$LOG_DIR/apply.txt" watcher progress code
   : >"$out"
   report_rejected "$(date -u +%Y-%m-%dT%H:%M:%SZ)" &

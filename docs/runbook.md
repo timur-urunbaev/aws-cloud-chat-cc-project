@@ -50,9 +50,8 @@ Destroys the environment, **including the database and the Cognito users**, then
 AWS directly whether anything billable is left. Exit code 0 means nothing is.
 
 - `--yes` skips the question.
-- Both are safe to run again after a failure. If a start failed halfway,
-  `morning-up.sh` may refuse because something has to be replaced: run
-  `nightly-down.sh` first.
+- Both are safe to run again after a failure. `morning-up.sh` creates again what failed
+  and refuses if something that works would be destroyed.
 - `WARN AWS rejected a request` during an apply: Terraform may be retrying it in
   silence. If the same resource stays at `Still creating...`, press Ctrl+C once and wait.
 
@@ -78,6 +77,8 @@ the environment is destroyed, the plan lists every resource as new.
 - Keep the Mac on power with the lid open: sleep breaks a running apply or destroy
   (`Signature expired`, `no such host`), and what is left keeps costing money.
   Run the same script again.
+- Valkey ends in `create-failed`: the reason is in
+  `aws elasticache describe-events --duration 60`.
 - `Error acquiring the state lock` after a crash: check that no Terraform is running
   anywhere, then `terraform -chdir=infra/envs/dev force-unlock <ID from the error>`.
 - `Still creating...` for much longer than usual: Terraform may be retrying a request

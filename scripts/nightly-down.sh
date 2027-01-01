@@ -18,6 +18,7 @@ case "$summary" in
     ;;
   *) die "not a plain destroy plan" ;;
 esac
+drop_failed_cache
 log "terraform finished after $(elapsed)"
 
 # Asks each service directly: the tag search lists deleted resources for hours,
