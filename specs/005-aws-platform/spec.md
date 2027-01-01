@@ -19,7 +19,7 @@ An operator runs `terraform apply` in `infra/envs/dev` and gets a working Xop at
 
 **Why this priority**: Everything else runs on it; nightly destroy is the main cost lever.
 
-**Independent Test**: From an empty account (after bootstrap), apply → smoke test passes → destroy → Cost Explorer/Tag Editor show no remaining tagged resources except those of `infra/bootstrap` (state bucket, OIDC provider, CI roles, ECR, LLM key secrets).
+**Independent Test**: From an empty account (after bootstrap), apply → smoke test passes → destroy → Cost Explorer/Tag Editor show no remaining tagged resources except those of `infra/bootstrap` (state bucket, OIDC provider, CI roles, ECR, LLM key secrets, budget, CloudTrail).
 
 **Acceptance Scenarios**:
 

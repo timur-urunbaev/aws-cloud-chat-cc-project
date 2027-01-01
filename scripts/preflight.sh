@@ -30,7 +30,7 @@ case "$plan" in
 esac
 
 budgets=$(aws budgets describe-budgets --account-id "$account" --query 'length(Budgets || `[]`)' --output text 2>/dev/null)
-if [ "${budgets:-0}" -gt 0 ] 2>/dev/null; then ok "budgets: $budgets"; else fail "no budget: create one with email alerts first"; fi
+if [ "${budgets:-0}" -gt 0 ] 2>/dev/null; then ok "budgets: $budgets"; else warn "no budget yet: infra/bootstrap creates one"; fi
 
 # An organization policy (SCP) can block a region even for an administrator.
 if error=$(aws ec2 describe-availability-zones --query 'AvailabilityZones[].ZoneName' --output text 2>&1 >/dev/null); then

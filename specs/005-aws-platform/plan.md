@@ -51,7 +51,7 @@ Actions deploys via OIDC. See [research.md](./research.md) for decisions.
 
 ```text
 infra/
-├── bootstrap/            # state bucket, GitHub OIDC provider and roles, ECR, LLM key secrets (applied once, local state)
+├── bootstrap/            # state bucket, GitHub OIDC provider and roles, ECR, LLM key secrets, budget, CloudTrail (applied once, local state)
 ├── modules/
 │   ├── network/          # VPC, subnets, NAT, IGW, S3 endpoint, SGs
 │   ├── data/             # RDS, ElastiCache Serverless, KMS
@@ -59,7 +59,7 @@ infra/
 │   ├── edge/             # S3 SPA bucket, CloudFront, OAC, VPC origin, WAF, internal ALB
 │   ├── ecs-cluster/      # cluster, Container Insights, Service Connect namespace, capacity providers
 │   ├── ecs-service/      # task def, roles, secrets, SC config, autoscaling, circuit breaker
-│   ├── observability/    # log groups, dashboard, alarms, SNS, CloudTrail, Budgets
+│   ├── observability/    # log groups, dashboard, alarms, SNS
 │   ├── ci-oidc/          # gha-plan, gha-deploy roles
 │   └── experiments/      # FIS templates, loadtest task def (used by 006)
 └── envs/dev/{main.tf, variables.tf, terraform.tfvars, outputs.tf}
