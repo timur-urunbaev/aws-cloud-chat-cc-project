@@ -72,6 +72,22 @@ It is not a credential, but as a secret it is hidden in the public logs.
 A pull request that changes `infra/` gets a comment with the plan for `envs/dev`. While
 the environment is destroyed, the plan lists every resource as new.
 
+### Deploys
+
+A merge to `main` that changes a service or the web app builds the changed images,
+runs the migrations and updates MCP servers → `registry-api` → `chat-api`, then the web
+app. Each step waits for the one before; if new tasks are unhealthy, ECS puts the old
+version back and the workflow fails.
+
+While `dev` is destroyed, only the images are built. A new environment starts with
+stubs, so after `morning-up.sh` start the deploy by hand:
+
+```bash
+gh workflow run deploy.yml --ref main
+```
+
+To undo a bad version, revert its commit on `main`. Migrations are not undone.
+
 ## If something fails
 
 - Keep the Mac on power with the lid open: sleep breaks a running apply or destroy

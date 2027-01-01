@@ -1,0 +1,177 @@
+name: deploy
+
+on:
+  push:
+    branches: [main]
+    paths: ["services/**", "fixtures/**", "web/**", ".dockerignore", "scripts/deploy.py", ".github/workflows/deploy.yml"]
+  # By hand after scripts/morning-up.sh: a new environment starts with stubs.
+  workflow_dispatch:
+
+# One deploy at a time. A running one is never cancelled halfway.
+concurrency:
+  group: deploy
+
+permissions:
+  contents: read
+
+env:
+  AWS_REGION: ap-south-1
+  # Not a credential, but as a secret it is hidden in the public logs.
+  ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
+
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main' # AWS refuses the role to other branches
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write # OIDC login to AWS
+    outputs:
+      build: ${{ steps.plan.outputs.build }}
+      services: ${{ steps.plan.outputs.services }}
+      web: ${{ steps.plan.outputs.web }}
+      dev: ${{ steps.plan.outputs.dev }}
+      web_config: ${{ steps.web.outputs.config }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # image tags come from the history
+
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/gha-deploy
+          aws-region: ${{ env.AWS_REGION }}
+          mask-aws-account-id: true
+
+      - name: Plan
+        id: plan
+        run: python3 scripts/deploy.py plan
+
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        if: steps.plan.outputs.web == 'true' && steps.plan.outputs.dev == 'up'
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+
+      # Bucket and Cognito ids are new each time the environment is created.
+      - name: Read the web settings
+        id: web
+        if: steps.plan.outputs.web == 'true' && steps.plan.outputs.dev == 'up'
+        run: |
+          terraform -chdir=infra/envs/dev init -input=false -lockfile=readonly \
+            -backend-config="bucket=xop-tfstate-${ACCOUNT_ID}"
+          config="$(terraform -chdir=infra/envs/dev output -json web_config | jq -c .)"
+          echo "config=$config" >> "$GITHUB_OUTPUT"
+
+  # Also while dev is destroyed, so that the images are ready for the next start.
+  images:
+    needs: prepare
+    if: needs.prepare.outputs.build != '[]'
+    strategy:
+      matrix:
+        image: ${{ fromJSON(needs.prepare.outputs.build) }}
+    name: image (${{ matrix.image.name }})
+    runs-on: ubuntu-24.04-arm # the tasks are ARM64, so no emulation
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write # OIDC login to AWS
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/gha-deploy
+          aws-region: ${{ env.AWS_REGION }}
+          mask-aws-account-id: true
+
+      # Without provenance one tag is one image, which the ECR "keep 10" rule counts.
+      - name: Build and push
+        env:
+          NAME: ${{ matrix.image.name }}
+          TAG: ${{ matrix.image.tag }}
+        run: |
+          registry="$ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com"
+          aws ecr get-login-password | docker login --username AWS --password-stdin "$registry"
+          docker buildx build --platform linux/arm64 --provenance=false --push \
+            --file "services/$NAME/Dockerfile" --tag "$registry/xop/$NAME:$TAG" .
+
+  # A separate job without AWS access: npm packages run their own code here.
+  web-build:
+    needs: prepare
+    if: needs.prepare.outputs.web == 'true' && needs.prepare.outputs.dev == 'up'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: web/package.json
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Build
+        working-directory: web
+        env:
+          VITE_COGNITO_ISSUER: ${{ fromJSON(needs.prepare.outputs.web_config).issuer }}
+          VITE_COGNITO_CLIENT_ID: ${{ fromJSON(needs.prepare.outputs.web_config).client_id }}
+          VITE_COGNITO_LOGIN_URL: ${{ fromJSON(needs.prepare.outputs.web_config).login_url }}
+        run: |
+          npm ci
+          npm run build
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web
+          path: web/dist
+          if-no-files-found: error
+          retention-days: 1
+
+  deploy:
+    needs: [prepare, images, web-build]
+    # The jobs above may be skipped, but none may fail.
+    if: >-
+      !cancelled() && !contains(needs.*.result, 'failure') &&
+      needs.prepare.outputs.dev == 'up' &&
+      (needs.prepare.outputs.services == 'true' || needs.prepare.outputs.web == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      id-token: write # OIDC login to AWS
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/gha-deploy
+          aws-region: ${{ env.AWS_REGION }}
+          mask-aws-account-id: true
+
+      - name: Deploy the services
+        if: needs.prepare.outputs.services == 'true'
+        run: python3 scripts/deploy.py services
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.prepare.outputs.web == 'true'
+        with:
+          name: web
+          path: dist
+
+      # Files in assets/ have a hash in their name and can be cached forever. Old ones
+      # stay, because open tabs may still load them. index.html goes up last.
+      - name: Deploy the web app
+        if: needs.prepare.outputs.web == 'true'
+        env:
+          BUCKET: ${{ fromJSON(needs.prepare.outputs.web_config || '{}').bucket }}
+          DISTRIBUTION: ${{ fromJSON(needs.prepare.outputs.web_config || '{}').distribution_id }}
+        run: |
+          aws s3 sync dist/assets "s3://$BUCKET/assets" --cache-control "public, max-age=31536000, immutable"
+          aws s3 sync dist "s3://$BUCKET" --exclude "assets/*" --exclude index.html --cache-control no-cache
+          aws s3 cp dist/index.html "s3://$BUCKET/index.html" --cache-control no-cache
+          id="$(aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION" --paths '/*' --query Invalidation.Id --output text)"
+          aws cloudfront wait invalidation-completed --distribution-id "$DISTRIBUTION" --id "$id"

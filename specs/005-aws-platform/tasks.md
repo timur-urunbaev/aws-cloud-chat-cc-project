@@ -39,6 +39,7 @@ description: "Tasks for 005-aws-platform"
 - [ ] T017 [US2] `ci.yml`: ruff/mypy/pytest per service, web lint/test, gitleaks, Trivy
 - [X] T018 [US2] `terraform.yml`: plan on PR posted as comment (`-lock=false`, the role cannot write; the repo is public, so mask the account id)
 - [ ] T019 [US2] `deploy.yml` (start from the newest task definition revision, which is where Terraform puts env changes; drop the stub `command`; deploy MCP → registry-api → chat-api because of Service Connect): buildx arm64 matrix → ECR → migration one-off task → update services → wait stable; web build → S3 sync → invalidation
+  - Written 2027-01-01: `deploy.yml` and `scripts/deploy.py`, tested against a fake AWS. Still to do: a deploy of the first real image to a running `dev`.
 - [ ] T020 [US2] Rollback test with a failing health check image
 
 ## Phase 5: User Story 3 - Observability & cost (P2)

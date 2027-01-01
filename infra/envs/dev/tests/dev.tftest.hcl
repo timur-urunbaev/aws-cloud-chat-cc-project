@@ -87,8 +87,13 @@ run "defaults" {
   }
 
   assert {
-    condition     = alltrue([for i in local.images : i.ecr_arn == null && i.command != null])
+    condition     = alltrue([for i in local.images : i.command != null])
     error_message = "Without image tags every service must run the stub."
+  }
+
+  assert {
+    condition     = alltrue([for s, i in local.images : endswith(i.ecr_arn, ":repository/xop/${s}")])
+    error_message = "Every service must be able to pull its own image: CI replaces the stub."
   }
 
   assert {

@@ -13,6 +13,22 @@ file first, then the code on both sides.
 Every service answers `GET /healthz` with 200 and without touching the database.
 `chat-api` also answers `GET /api/healthz`: the ALB does not rewrite paths.
 
+## Images
+
+CI builds and deploys a service as soon as `services/<name>/Dockerfile` exists. Until
+then AWS runs a stub.
+
+- The build context is the **repository root**: write `COPY services/chat-api/ ./`.
+  Only `services/` and `fixtures/` are available (`.dockerignore`).
+- Base image `python:3.12-slim`, ARM64, a non-root user. ECS runs the health check with
+  the `python` of the image.
+- Start the server with `CMD` in exec form (`["uvicorn", ...]`), so that it receives
+  SIGTERM and stops at once instead of being killed after the timeout.
+- Migrations: `alembic upgrade head` runs in the `chat-api` image before any service is
+  updated, once `services/chat-api/alembic.ini` exists. `alembic` must be on `PATH`, and
+  the default work directory must contain `alembic.ini`. The old version runs on the
+  new schema for a few minutes, so a migration must not break it.
+
 ## chat-api and registry-api
 
 | Variable | Source | Notes |
@@ -51,3 +67,17 @@ a server registered live must be stored under the same prefix.
 | Variable | Source | Notes |
 |---|---|---|
 | `MCP_AUTH_TOKEN` | secret | the only bearer token the server accepts |
+
+## Web app
+
+CI builds the app as soon as `web/package.json` exists: `npm ci`, `npm run build`, output
+in `web/dist`. It needs `package-lock.json` and the Node version in `engines.node`. These
+variables are set during the build and end up in the public bundle:
+
+| Variable | Notes |
+|---|---|
+| `VITE_COGNITO_ISSUER` | |
+| `VITE_COGNITO_CLIENT_ID` | |
+| `VITE_COGNITO_LOGIN_URL` | address of the Cognito login page |
+
+The API has the same origin: use relative paths (`/api/...`).
