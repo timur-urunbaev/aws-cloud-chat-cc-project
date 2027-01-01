@@ -62,6 +62,8 @@ description: "Tasks for 001-chat-core"
 
 **Checkpoint (M1)**: in AWS through ALB, message → LLM → streamed answer.
 
+- Reached 2027-01-01 with a real Cognito login and Claude Haiku 5.5, through CloudFront and the ALB. Response headers after 0.2-0.5 s, first text after 0.8-2.6 s, then a steady flow of parts. Cancel, closed tab, 409 and 429 work; no keys, tokens or message texts in the logs.
+
 ## Phase 4: User Story 2 - Conversations (P2)
 
 - [X] T025 [P] [US2] Authorization tests: user A cannot read/modify user B's conversations in `tests/integration/test_isolation.py`

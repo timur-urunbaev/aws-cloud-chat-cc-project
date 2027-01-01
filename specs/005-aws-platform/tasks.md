@@ -27,7 +27,8 @@ description: "Tasks for 005-aws-platform"
 - [X] T011 [US1] `modules/edge`: internal ALB (idle 300 s), S3 + OAC, CloudFront with `/api/*` → VPC origin, WAF rate rule; `edge_mode` fallback
 - [X] T012 [US1] Secrets Manager entries for LLM keys and MCP tokens (values set out-of-band)
 - [X] T013 [US1] Wire 6 services via `ecs-service` in `envs/dev/main.tf`
-- [ ] T014 [US1] `scripts/smoke.sh` (healthz, login token, one chat message with Mock)
+- [X] T014 [US1] `scripts/smoke.sh` (healthz, login token, one chat message with Mock)
+  - 2027-01-01: the checks without a token passed in AWS, all of them passed locally with Mock. The web client allows only the login page, so the token comes from a browser login: `XOP_TOKEN`.
 - [X] T015 [US1] Measure apply/destroy time; verify no leftovers via tag search
   - 2027-01-01, from zero with `scripts/morning-up.sh`: API answers after 15m58s (goal: 20 min or less). `scripts/nightly-down.sh`: 24m30s, nothing billable left.
   - Slowest steps: VPC origin and RDS, about 9 min each, in parallel; then CloudFront.
@@ -39,14 +40,17 @@ description: "Tasks for 005-aws-platform"
 - [ ] T017 [US2] `ci.yml`: ruff/mypy/pytest per service, web lint/test, gitleaks, Trivy
   - 2027-01-01: lint, types, tests and image build for `chat-api`. Still to do: gitleaks, Trivy, web.
 - [X] T018 [US2] `terraform.yml`: plan on PR posted as comment (`-lock=false`, the role cannot write; the repo is public, so mask the account id)
-- [ ] T019 [US2] `deploy.yml` (start from the newest task definition revision, which is where Terraform puts env changes; drop the stub `command`; deploy MCP → registry-api → chat-api because of Service Connect): buildx arm64 matrix → ECR → migration one-off task → update services → wait stable; web build → S3 sync → invalidation
-  - Written 2027-01-01: `deploy.yml` and `scripts/deploy.py`, tested against a fake AWS. Still to do: a deploy of the first real image to a running `dev`.
-- [ ] T020 [US2] Rollback test with a failing health check image
+- [X] T019 [US2] `deploy.yml` (start from the newest task definition revision, which is where Terraform puts env changes; drop the stub `command`; deploy MCP → registry-api → chat-api because of Service Connect): buildx arm64 matrix → ECR → migration one-off task → update services → wait stable; web build → S3 sync → invalidation
+  - Written 2027-01-01: `deploy.yml` and `scripts/deploy.py`, tested against a fake AWS.
+  - Checked 2027-01-01 in a running `dev`: migration 49 s, rollout of `chat-api` 6m25s, of which about 5 min is ECS closing the deployment after the new tasks already serve. `terraform plan` shows no drift afterwards. The web part has not run yet: there is no `web/`.
+- [X] T020 [US2] Rollback test with a failing health check image
+  - 2027-01-01: the real image with a command that never listens. ECS went back to the old revision by itself after 250 s, closed the rollback after 500 s; 191 requests during that time, none failed. Done with `update-service`, so the failure message of `deploy.py` is covered only by its tests.
 
 ## Phase 5: User Story 3 - Observability & cost (P2)
 
-- [ ] T021 [US3] `modules/observability`: log groups 14 d, dashboard (ALB, ECS, EMF `Xop` metrics), alarms (5xx, p95, CostUSD/h) → SNS email
-  - Written 2027-01-01. The topic is in `infra/bootstrap`, so its email is confirmed once. Charts and the 5xx formula checked on metrics of a real run. Still to do: apply, confirm the email, force 5xx in a running `dev` and get the alert.
+- [X] T021 [US3] `modules/observability`: log groups 14 d, dashboard (ALB, ECS, EMF `Xop` metrics), alarms (5xx, p95, CostUSD/h) → SNS email
+  - Written 2027-01-01. The topic is in `infra/bootstrap`, so its email is confirmed once. Charts and the 5xx formula checked on metrics of a real run.
+  - Checked 2027-01-01: `chat-api` scaled to 0, 60 requests got 503, the alarm fired about 3 min later and SNS delivered the email.
 - [ ] T022 [US3] CloudTrail, Budgets 50/80/100 % of $100, activate `component` cost allocation tag
   - Done 2026-12-29: CloudTrail and the budget, in `infra/bootstrap`. The budget is yearly because the $100 is for the whole course.
   - Open, manual: activate the tags in the organization's management account (`docs/runbook.md`); a member account is not allowed to.

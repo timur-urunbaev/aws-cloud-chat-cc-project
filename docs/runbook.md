@@ -43,6 +43,13 @@ Shows the plan, asks, creates `envs/dev` and waits until `/api/healthz` answers.
 real images. The URL is new every time.
 
 ```bash
+scripts/smoke.sh
+```
+
+Checks the running environment from outside. With a Cognito access token in `XOP_TOKEN`
+it also sends one chat message. Tokens come only from the login page and live one hour.
+
+```bash
 scripts/nightly-down.sh
 ```
 
