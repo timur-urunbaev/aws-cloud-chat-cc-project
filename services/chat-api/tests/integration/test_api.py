@@ -55,9 +55,10 @@ async def test_request_log(client: httpx.AsyncClient, capsys: pytest.CaptureFixt
     response = await client.get("/api/me", headers=bearer("alice"))
     await client.get("/healthz")
     records = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
-    assert [r["event"] for r in records] == ["request"]
-    assert records[0]["request_id"] == response.headers["x-request-id"]
-    assert (records[0]["status"], records[0]["user_id"]) == (200, response.json()["id"])
+    # Records of the previous test may still arrive here.
+    own = [r for r in records if r.get("request_id") == response.headers["x-request-id"]]
+    assert [(r["event"], r["status"], r["user_id"]) for r in own] == [("request", 200, response.json()["id"])]
+    assert "/healthz" not in [r.get("path") for r in records]
 
 
 def test_models_match_migrations(servers: None) -> None:

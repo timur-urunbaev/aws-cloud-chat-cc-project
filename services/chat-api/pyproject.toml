@@ -35,10 +35,13 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["A", "ASYNC", "B", "E", "F", "I", "N", "PL", "RUF", "S", "SIM", "T20", "UP", "W"]
-ignore = ["PLR0913"]
+ignore = [
+  "PLR0913",
+  "RUF001", # Cyrillic letters in strings
+]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["PLR2004", "S101", "S105", "S106", "S603"]
+"tests/**" = ["ASYNC110", "E501", "PLR2004", "S101", "S105", "S106", "S603"]
 
 [tool.ruff.lint.flake8-bugbear]
 extend-immutable-calls = ["fastapi.Depends"]

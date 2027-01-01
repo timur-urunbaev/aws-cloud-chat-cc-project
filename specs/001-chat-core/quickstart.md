@@ -9,7 +9,7 @@
    curl -H "Authorization: Bearer $(./scripts/dev-token.sh alice)" localhost:8000/api/me
    ```
    API docs: <http://localhost:8000/api/docs>. Tests: `cd services/chat-api && uv run pytest`.
-5. Smoke test (after T022 and T026):
+5. Smoke test:
    ```bash
    TOKEN=$(./scripts/dev-token.sh alice)
    CID=$(curl -s -XPOST -H "Authorization: Bearer $TOKEN" localhost:8000/api/conversations | jq -r .id)
@@ -18,4 +18,4 @@
      localhost:8000/api/conversations/$CID/messages
    ```
    Expect `message_start`, `status`, `delta`… `done` events.
-6. Fallback check: `LLM_PRIMARY_FORCE_FAIL=1` → events include `provider_fallback`.
+6. Fallback check (after T032): `LLM_PRIMARY_FORCE_FAIL=1` → events include `provider_fallback`.

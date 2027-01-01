@@ -50,7 +50,7 @@ PostgreSQL 16. All ids are UUID v7. Timestamps are `timestamptz`.
 | key | TTL | purpose |
 |---|---|---|
 | `rl:user:{id}:{minute}` | 120 s | rate limit counter |
-| `stream:active:{conversation_id}` | 300 s | prevents parallel streams (409) |
+| `stream:active:{conversation_id}` | 30 s, renewed every 2 s while the reply runs | message id; prevents parallel streams (409). `cancelled` tells the task that writes the reply to stop |
 | `cb:{provider}` | 60 s | circuit breaker failures/state |
 
 Entities for the registry, tool calls, permissions and audit are in

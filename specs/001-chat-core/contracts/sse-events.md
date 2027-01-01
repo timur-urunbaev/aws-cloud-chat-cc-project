@@ -21,3 +21,7 @@ Note on the mascot: the animation runs from the first `status` event until `done
 UI may keep it or stop it, decided in 004 (default: stop when text starts).
 
 Ordering: `message_start` → (`status` | `tool_call` | `tool_result` | `confirmation_required` | `delta`)* → `usage`? → `done`. `error` may replace `done`.
+
+`done.status` is `complete` or `interrupted` (after `POST …/cancel`, within about 2 s). If the client closes the
+connection, the reply stops too; what was written is saved as `interrupted`. Error codes: `llm_unavailable`, `internal`.
+Errors before the stream starts are plain JSON `{code, message}`: 401, 404, 409, 422, 429.

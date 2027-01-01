@@ -15,8 +15,8 @@ description: "Tasks for 001-chat-core"
 ## Phase 1: Setup
 
 - [X] T001 Create monorepo skeleton: `services/`, `web/`, `infra/`, `loadtest/`, `docs/`, `.github/workflows/`, `specs/`
-- [X] T002 Initialize `services/chat-api` with uv/pyproject (FastAPI, SQLAlchemy, Alembic, redis, anthropic, openai, sse-starlette, aws-embedded-metrics)
-  - `anthropic`, `openai` and `sse-starlette` are added with the code that uses them (T019, T022, T030).
+- [X] T002 Initialize `services/chat-api` with uv/pyproject (FastAPI, SQLAlchemy, Alembic, redis, anthropic, openai, aws-embedded-metrics)
+  - `anthropic` and `openai` are added with the code that uses them (T019, T030).
 - [X] T003 [P] Configure ruff, mypy, pytest, pre-commit in `services/chat-api/pyproject.toml`
   - No pre-commit: `.github/workflows/ci.yml` runs the same checks.
 - [X] T004 [P] Write `docker-compose.yml` with postgres:16, valkey:8, chat-api (hot reload)
@@ -31,7 +31,7 @@ description: "Tasks for 001-chat-core"
 - [X] T010 [P] Structured JSON logging with request_id/conversation_id middleware in `app/telemetry/logging.py`
 - [X] T011 [P] EMF metrics helper in `app/telemetry/metrics.py`
 - [X] T012 [P] Valkey client (TLS in AWS) and rate limiter in `app/limits/ratelimit.py`
-  - The limiter is ready and tested; T022 calls it.
+  - Called when a message is sent (T022).
 - [X] T013 `/healthz` endpoint without DB dependency
 - [X] T014 `LLMProvider` protocol, `StreamChunk`, `Usage` types in `app/llm/base.py`
 - [X] T015 [P] `MockProvider` with configurable latency, token count and failure injection in `app/llm/mock.py`
@@ -41,24 +41,31 @@ description: "Tasks for 001-chat-core"
 ## Phase 3: User Story 1 - Streamed answer (P1) 🎯 MVP
 
 ### Tests (write first)
-- [ ] T016 [P] [US1] Contract test POST `/conversations/{id}/messages` event order per `contracts/sse-events.md` in `tests/contract/test_sse.py`
-- [ ] T017 [P] [US1] Integration test: heartbeat arrives when Mock latency is 20 s in `tests/integration/test_heartbeat.py`
-- [ ] T018 [P] [US1] Language test: uz/ru/en prompts with Mock echo-language mode in `tests/integration/test_language.py`
+- [X] T016 [P] [US1] Contract test POST `/conversations/{id}/messages` event order per `contracts/sse-events.md` in `tests/contract/test_sse.py`
+- [X] T017 [P] [US1] Integration test: heartbeat arrives when Mock latency is 20 s in `tests/integration/test_heartbeat.py`
+  - In `tests/integration/test_messages.py`, with both times shortened; checked once by hand with 20 s.
+- [X] T018 [P] [US1] Language test: uz/ru/en prompts with Mock echo-language mode in `tests/integration/test_language.py`
+  - In `tests/integration/test_messages.py` and `tests/unit/test_language.py`. Language: `app/i18n/detect.py`.
 
 ### Implementation
 - [ ] T019 [P] [US1] `AnthropicProvider` with streaming, tool-use passthrough and prompt caching in `app/llm/anthropic.py`
-- [ ] T020 [US1] System prompt per language + context window (last 20 messages) in `app/orchestrator/prompt.py`
-- [ ] T021 [US1] Orchestrator loop skeleton with status events and 6-step cap in `app/orchestrator/loop.py`
-- [ ] T022 [US1] SSE endpoint with heartbeat, cancel-on-disconnect, 409 on parallel stream in `app/api/messages.py`
-- [ ] T023 [US1] Persist user + assistant messages with tokens/cost in `app/api/messages.py`
-- [ ] T024 [US1] Emit LLMLatency, TTFT, TokensIn/Out/Cached, ActiveStreams metrics
+  - An interrupted reply must report the tokens used so far: now usage comes only with the last chunk, so it is saved with 0 tokens and no cost.
+- [X] T020 [US1] System prompt per language + context window (last 20 messages) in `app/orchestrator/prompt.py`
+- [X] T021 [US1] Orchestrator loop skeleton with status events and 6-step cap in `app/orchestrator/loop.py`
+  - Tools are passed in by 002; without them the loop makes one step.
+- [X] T022 [US1] SSE endpoint with heartbeat, cancel-on-disconnect, 409 on parallel stream in `app/api/messages.py`
+  - No sse-starlette: 15 lines do it. The reply runs in a task of its own (`app/orchestrator/reply.py`), so it is saved when the client leaves or the service stops. Lock and cancel: `app/limits/streams.py`.
+- [X] T023 [US1] Persist user + assistant messages with tokens/cost in `app/api/messages.py`
+  - In `app/orchestrator/reply.py`.
+- [X] T024 [US1] Emit LLMLatency, TTFT, TokensIn/Out/Cached, ActiveStreams metrics
 
 **Checkpoint (M1)**: in AWS through ALB, message → LLM → streamed answer.
 
 ## Phase 4: User Story 2 - Conversations (P2)
 
-- [ ] T025 [P] [US2] Authorization tests: user A cannot read/modify user B's conversations in `tests/integration/test_isolation.py`
-- [ ] T026 [US2] CRUD endpoints list/create/get/rename/delete in `app/api/conversations.py`
+- [X] T025 [P] [US2] Authorization tests: user A cannot read/modify user B's conversations in `tests/integration/test_isolation.py`
+  - In `tests/integration/test_conversations.py`.
+- [X] T026 [US2] CRUD endpoints list/create/get/rename/delete in `app/api/conversations.py`
 - [ ] T027 [US2] Title + one-line summary generation after first exchange (cheap model call, async)
 - [X] T028 [US2] `GET/PATCH /me` with language preference
 
@@ -71,8 +78,9 @@ description: "Tasks for 001-chat-core"
 
 ## Phase 6: User Story 4 - Cost accounting (P3)
 
-- [ ] T033 [P] [US4] Unit tests for cost calculation incl. cached tokens in `tests/unit/test_pricing.py`
+- [X] T033 [P] [US4] Unit tests for cost calculation incl. cached tokens in `tests/unit/test_pricing.py`
 - [ ] T034 [US4] (Haiku: ×5 above 100k prompt tokens, cache writes ×1.25) Pricing service in `app/billing/pricing.py`; CostUSD EMF metric by provider/model
+  - Done: prices from `provider_prices` and the CostUSD metric. Left: the two Haiku rules, with T019.
 - [ ] T035 [US4] Per-conversation token budget check (429 + localized message)
 - [ ] T036 [US4] `GET /admin/usage` (admins group only)
 
@@ -80,7 +88,7 @@ description: "Tasks for 001-chat-core"
 
 - [ ] T037 [P] OpenAPI generated from FastAPI matches `contracts/chat-api.openapi.yaml` (CI diff check)
 - [ ] T038 [P] `quickstart.md` validated on a clean machine
-- [ ] T039 Structured error codes and localized messages (uz/ru/en) table in `app/i18n/errors.py`
+- [X] T039 Structured error codes and localized messages (uz/ru/en) table in `app/i18n/errors.py`
 
 ## Dependencies & Execution Order
 
