@@ -49,7 +49,7 @@ description: "Tasks for 001-chat-core"
 
 ### Implementation
 - [X] T019 [P] [US1] `AnthropicProvider` with streaming, tool-use passthrough and prompt caching in `app/llm/anthropic.py`
-  - Effort `low`, one retry. An interrupted reply is saved with the exact input and an estimate of the output: the exact number never arrives. Checked with the real API on 2027-01-01 in three languages: first text after 0.5-3 s, $0.0001-0.0003 a reply.
+  - Effort `low`, one retry. An interrupted reply is saved with the exact input and an estimate of the output: the exact number never arrives. Checked with the real API on 2027-01-01 in three languages: first text after 0.5-3 s, $0.0001-0.001 a reply, the cache is read from the third message.
   - Each conversation is sent as the last 20 messages, so from the 21st on the start moves and only the system prompt and tools can be read from the cache. Measure in E3.
 - [X] T020 [US1] System prompt per language + context window (last 20 messages) in `app/orchestrator/prompt.py`
 - [X] T021 [US1] Orchestrator loop skeleton with status events and 6-step cap in `app/orchestrator/loop.py`
