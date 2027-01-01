@@ -14,7 +14,8 @@ from app.llm.base import ChatMessage, ChatRequest, LLMError, StreamChunk, ToolUs
 CHARACTERS_PER_TOKEN = 3
 CACHE = {"type": "ephemeral"}
 # The request itself is wrong, so another provider would not help.
-OUR_FAULT = {400, 413, 422}
+# Not 400: an empty balance is also a 400.
+OUR_FAULT = {413, 422}
 
 
 class AnthropicProvider:

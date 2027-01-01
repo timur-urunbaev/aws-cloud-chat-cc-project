@@ -100,7 +100,8 @@ async def test_cut_off_tool_call_is_not_run() -> None:
         ([(529, "overloaded_error")] * 2, True, "529 overloaded_error"),
         ([(429, "rate_limit_error")] * 2, True, "429 rate_limit_error"),
         ([(401, "authentication_error")], True, "401 authentication_error"),
-        ([(400, "invalid_request_error")], False, "400 invalid_request_error"),
+        ([(400, "invalid_request_error")], True, "400 invalid_request_error"),
+        ([(413, "request_too_large")], False, "413 request_too_large"),
         ([[start(), *text(0, "a")[:2], "drop"]], True, "connection"),
         (
             [[start(), {"type": "error", "error": {"type": "overloaded_error", "message": "no"}}]],
