@@ -5,7 +5,7 @@ import contextlib
 import time
 import uuid
 from collections.abc import Awaitable, Callable
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Literal
@@ -93,7 +93,7 @@ class Reply:
             status = "interrupted"
         except LLMError as failure:
             log.warning("llm_failed", provider=self.provider.name, reason=failure.reason)
-            status, error = "failed", "llm_unavailable"
+            status, error = "failed", failure.code
         except Exception:
             log.exception("reply_failed")
             status, error = "failed", "internal"
@@ -102,7 +102,7 @@ class Reply:
         try:
             cost = await self.save(status)
             if context.show_usage:
-                self.events.put_nowait(("usage", {**asdict(self.turn.usage), "cost_usd": float(cost)}))
+                self.events.put_nowait(("usage", {**self.turn.usage.reported(), "cost_usd": float(cost)}))
             await self.report(status, cost, seconds)
         except Exception:
             log.exception("reply_not_saved")
@@ -118,7 +118,7 @@ class Reply:
         if error:
             message = error_text(error, self.context.request.language)
             self.events.put_nowait(
-                ("error", {"code": error, "message_localized": message, "retryable": True})
+                ("error", {"code": error, "message_localized": message, "retryable": error != "refused"})
             )
         else:
             self.events.put_nowait(("done", {"message_id": str(self.context.message_id), "status": status}))
@@ -127,7 +127,7 @@ class Reply:
     async def save(self, status: str) -> Decimal:
         context, usage = self.context, self.turn.usage
         async with self.sessions() as session:
-            cost = await price_usage(session, self.provider.name, self.provider.model, usage)
+            cost = await price_usage(session, self.provider.name, self.provider.model, self.turn.usages)
             session.add(
                 Message(
                     id=context.message_id,
@@ -141,7 +141,7 @@ class Reply:
                     status=status,
                     request_id=context.request_id,
                     created_at=self.started_at,
-                    **asdict(usage),
+                    **usage.reported(),
                 )
             )
             tokens = usage.tokens_in + usage.tokens_out + usage.tokens_cached

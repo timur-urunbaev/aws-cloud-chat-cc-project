@@ -36,6 +36,11 @@ ERRORS: dict[str, dict[str, str]] = {
         "ru": "Помощник сейчас не может ответить. Попробуйте ещё раз.",
         "en": "The assistant cannot answer right now. Try again.",
     },
+    "refused": {
+        "uz": "Bu so'rov bo'yicha yordam bera olmayman.",
+        "ru": "С этим запросом я помочь не могу.",
+        "en": "I cannot help with this request.",
+    },
     "internal": {
         "uz": "Xatolik yuz berdi. Qayta urinib ko'ring.",
         "ru": "Произошла ошибка. Попробуйте ещё раз.",

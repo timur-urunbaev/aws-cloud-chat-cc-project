@@ -128,8 +128,8 @@ run "real_images_and_llm" {
   }
 
   assert {
-    condition     = toset(keys(local.llm_secrets)) == toset(["ANTHROPIC_API_KEY", "OPENAI_API_KEY"])
-    error_message = "chat-api needs both the primary and the fallback key."
+    condition     = toset(keys(local.llm_secrets)) == toset(["ANTHROPIC_API_KEY"])
+    error_message = "chat-api must get the key of its provider."
   }
 
   assert {

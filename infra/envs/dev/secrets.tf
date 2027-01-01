@@ -58,7 +58,7 @@ data "aws_iam_policy_document" "read_mcp_tokens" {
 # Created by infra/bootstrap. Not read in mock mode, so the environment works
 # before any key is set.
 data "aws_secretsmanager_secret" "llm" {
-  for_each = var.llm_provider == "mock" ? toset([]) : toset(["anthropic", "openai"])
+  for_each = var.llm_provider == "mock" ? toset([]) : toset(["anthropic"]) # and openai with the fallback, 001 T030
 
   name = "${var.project}/llm/${each.key}"
 }

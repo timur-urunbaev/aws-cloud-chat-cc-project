@@ -39,8 +39,15 @@ def build_request(language: Language, history: Sequence[Message]) -> ChatRequest
 async def load_history(session: AsyncSession, conversation_id: uuid.UUID) -> list[Message]:
     latest = await session.scalars(
         select(Message)
-        .where(Message.conversation_id == conversation_id, Message.status != "failed")
+        .where(Message.conversation_id == conversation_id)
         .order_by(Message.created_at.desc(), Message.id.desc())
         .limit(HISTORY_MESSAGES)
     )
-    return list(latest)[::-1]
+    history: list[Message] = []
+    for message in reversed(latest.all()):
+        if message.status != "failed":
+            history.append(message)
+        elif history and history[-1].role == "user":
+            # Also without the question: one that was refused would be refused again.
+            history.pop()
+    return history

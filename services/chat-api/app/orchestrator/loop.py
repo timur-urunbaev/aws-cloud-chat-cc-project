@@ -19,8 +19,13 @@ class Turn:
     """What the reply has produced so far, also when it is interrupted."""
 
     content: list[dict[str, Any]] = field(default_factory=list)
-    usage: Usage = field(default_factory=Usage)
+    # One for each request: the price depends on the size of a single prompt.
+    usages: list[Usage] = field(default_factory=list)
     first_token_seconds: float | None = None
+
+    @property
+    def usage(self) -> Usage:
+        return sum(self.usages, Usage())
 
     def add_text(self, text: str) -> None:
         if self.content and self.content[-1]["type"] == "text":
@@ -43,8 +48,10 @@ async def run(
         before = len(turn.content)
         stop_reason = None
         writing = False
+        native = None
+        turn.usages.append(Usage())
         async for chunk in provider.stream(request):
-            if turn.first_token_seconds is None:
+            if turn.first_token_seconds is None and (chunk.text or chunk.tool_use):
                 turn.first_token_seconds = time.perf_counter() - started
             if chunk.text:
                 if not writing:
@@ -55,8 +62,9 @@ async def run(
             if chunk.tool_use:
                 tool_uses.append(chunk.tool_use)
             if chunk.usage:
-                turn.usage += chunk.usage
+                turn.usages[-1] = chunk.usage
             stop_reason = chunk.stop_reason or stop_reason
+            native = chunk.native or native
 
         if stop_reason is None or not (writing or tool_uses):
             raise LLMError("empty or truncated reply")
@@ -65,7 +73,7 @@ async def run(
 
         calls = [{"type": "tool_use", "id": t.id, "name": t.name, "input": t.arguments} for t in tool_uses]
         turn.content.extend(calls)
-        answer = turn.content[before:]
+        answer = native or turn.content[before:]
         results = await run_tools(tool_uses)
         turn.content.extend(results)
         request = replace(

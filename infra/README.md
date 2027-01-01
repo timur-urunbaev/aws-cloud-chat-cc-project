@@ -31,7 +31,7 @@ Set once, after `bootstrap/`. Paste the key, press Enter, then Ctrl-D:
 aws secretsmanager put-secret-value --region ap-south-1 --secret-id xop/llm/anthropic --secret-string file:///dev/stdin
 ```
 
-Same for `xop/llm/openai`. Then set `llm_provider = "anthropic"` in `envs/dev`. The
+`xop/llm/openai` is needed later, with the fallback (001 T030). Then set `llm_provider = "anthropic"` in `envs/dev`. The
 default `mock` needs no keys.
 
 ## Before the first apply of envs/dev

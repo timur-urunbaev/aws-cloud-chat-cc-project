@@ -54,7 +54,7 @@ a server registered live must be stored under the same prefix.
 | Variable | Source | Notes |
 |---|---|---|
 | `LLM_PROVIDER` | env | `mock` or `anthropic` (OpenAI is the fallback) |
-| `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` | secret | absent when `LLM_PROVIDER=mock` |
+| `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` | secret | absent when `LLM_PROVIDER=mock`; OpenAI comes with 001 T030 |
 | `REGISTRY_URL` | env | `http://registry-api:8000/api/registry` |
 
 ## registry-api only

@@ -5,10 +5,12 @@ description = "Xop chat: conversations, LLM calls and streaming."
 requires-python = ">=3.12,<3.13"
 dependencies = [
   "alembic>=1.14",
+  "anthropic>=2.25.0",
   "asyncpg>=0.30",
   "aws-embedded-metrics>=3.2",
   "fastapi>=0.115",
   "httpx>=0.28",
+  "httpx2>=2.18.4",
   "pydantic-settings>=2.7",
   "pyjwt[crypto]>=2.10",
   "redis>=5.2",

@@ -50,7 +50,7 @@ variable "image_tags" {
 }
 
 variable "llm_provider" {
-  description = "`mock` needs no keys and costs nothing. `anthropic` needs both LLM secrets to have values."
+  description = "`mock` needs no keys and costs nothing. `anthropic` needs the secret xop/llm/anthropic to have a value."
   type        = string
   default     = "mock"
 
