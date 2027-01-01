@@ -13,7 +13,8 @@ locals {
         ? "${data.aws_caller_identity.current.account_id}.dkr.ecr.${var.region}.amazonaws.com/${var.project}/${s}:${var.image_tags[s]}"
         : "public.ecr.aws/docker/library/python:3.12-slim"
       )
-      ecr_arn = contains(keys(var.image_tags), s) ? "arn:aws:ecr:${var.region}:${data.aws_caller_identity.current.account_id}:repository/${var.project}/${s}" : null
+      # Also for a stub: CI replaces it with an image from this repository.
+      ecr_arn = "arn:aws:ecr:${var.region}:${data.aws_caller_identity.current.account_id}:repository/${var.project}/${s}"
       command = contains(keys(var.image_tags), s) ? null : ["python", "-c", templatefile("${path.module}/stub.py", { port = port })]
     }
   }

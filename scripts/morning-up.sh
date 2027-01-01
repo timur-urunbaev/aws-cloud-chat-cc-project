@@ -36,4 +36,7 @@ done
 [ "$code" = 200 ] || die "the API does not answer (last code: $code). dev is running and costs money."
 
 log "ok    dev is up after $(elapsed): $url"
+if compgen -G "$ENV_DIR/../../../services/*/Dockerfile" >/dev/null || [ -f "$ENV_DIR/../../../web/package.json" ]; then
+  log "It runs stubs. Deploy the real version: gh workflow run deploy.yml --ref main"
+fi
 log "Run scripts/nightly-down.sh when you are done."

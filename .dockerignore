@@ -1,0 +1,13 @@
+# Images are built from the repository root, so that the MCP servers can copy
+# services/mcp-common and fixtures. Only these folders are sent to Docker.
+*
+!services
+!fixtures
+
+**/.env
+**/.env.*
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
