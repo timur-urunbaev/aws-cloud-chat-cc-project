@@ -34,6 +34,7 @@ services:
       VALKEY_TLS: "false"
       VALKEY_CLUSTER: "false"
       LLM_PROVIDER: ${LLM_PROVIDER:-mock}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       AWS_EMF_ENVIRONMENT: local
       AWS_EMF_NAMESPACE: Xop
     ports: ["127.0.0.1:8000:8000"]

@@ -48,8 +48,9 @@ description: "Tasks for 001-chat-core"
   - In `tests/integration/test_messages.py` and `tests/unit/test_language.py`. Language: `app/i18n/detect.py`.
 
 ### Implementation
-- [ ] T019 [P] [US1] `AnthropicProvider` with streaming, tool-use passthrough and prompt caching in `app/llm/anthropic.py`
-  - An interrupted reply must report the tokens used so far: now usage comes only with the last chunk, so it is saved with 0 tokens and no cost.
+- [X] T019 [P] [US1] `AnthropicProvider` with streaming, tool-use passthrough and prompt caching in `app/llm/anthropic.py`
+  - Effort `low`, one retry. An interrupted reply is saved with the exact input and an estimate of the output: the exact number never arrives. Checked with the real API on 2027-01-01 in three languages: first text after 0.5-3 s, $0.0001-0.001 a reply, the cache is read from the third message.
+  - Each conversation is sent as the last 20 messages, so from the 21st on the start moves and only the system prompt and tools can be read from the cache. Measure in E3.
 - [X] T020 [US1] System prompt per language + context window (last 20 messages) in `app/orchestrator/prompt.py`
 - [X] T021 [US1] Orchestrator loop skeleton with status events and 6-step cap in `app/orchestrator/loop.py`
   - Tools are passed in by 002; without them the loop makes one step.
@@ -73,14 +74,15 @@ description: "Tasks for 001-chat-core"
 
 - [ ] T029 [P] [US3] Tests: primary 5xx/429/timeout → fallback; circuit opens after 5 failures in `tests/unit/test_router.py`
 - [ ] T030 [P] [US3] `OpenAIProvider` (gpt-6-luna) with tool calling in `app/llm/openai.py`
+  - Also read `xop/llm/openai` again in `infra/envs/dev/secrets.tf`.
 - [ ] T031 [US3] Router + circuit breaker state in Valkey in `app/llm/router.py`
 - [ ] T032 [US3] `provider_fallback` SSE event + `LLMFallback` metric; both-fail error path
 
 ## Phase 6: User Story 4 - Cost accounting (P3)
 
 - [X] T033 [P] [US4] Unit tests for cost calculation incl. cached tokens in `tests/unit/test_pricing.py`
-- [ ] T034 [US4] (Haiku: ×5 above 100k prompt tokens, cache writes ×1.25) Pricing service in `app/billing/pricing.py`; CostUSD EMF metric by provider/model
-  - Done: prices from `provider_prices` and the CostUSD metric. Left: the two Haiku rules, with T019.
+- [X] T034 [US4] (Haiku: ×5 above 100k prompt tokens, cache writes ×1.25) Pricing service in `app/billing/pricing.py`; CostUSD EMF metric by provider/model
+  - Prices from `provider_prices`; the two Haiku rules are in `app/billing/pricing.py`.
 - [ ] T035 [US4] Per-conversation token budget check (429 + localized message)
 - [ ] T036 [US4] `GET /admin/usage` (admins group only)
 

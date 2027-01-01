@@ -4,6 +4,7 @@ import asyncio
 import json
 import uuid
 from collections.abc import AsyncIterator
+from datetime import UTC, datetime
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Request
@@ -71,6 +72,8 @@ async def send_message(
                 language=language,
                 status="complete",
                 request_id=request.state.request_id,
+                # By the same clock as the reply, which comes after it.
+                created_at=datetime.now(UTC),
             )
         )
         await session.flush()

@@ -18,4 +18,6 @@
      localhost:8000/api/conversations/$CID/messages
    ```
    Expect `message_start`, `status`, `delta`… `done` events.
+   With Claude instead of the mock (costs about $0.001 a message): put the key into `ANTHROPIC_API_KEY` in your shell,
+   then `LLM_PROVIDER=anthropic docker compose up -d chat-api`.
 6. Fallback check (after T032): `LLM_PRIMARY_FORCE_FAIL=1` → events include `provider_fallback`.

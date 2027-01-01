@@ -4,11 +4,14 @@ from functools import lru_cache
 from typing import Literal, Self
 
 from pydantic import SecretStr, model_validator
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL
 
 
 class Settings(BaseSettings):
+    # Errors would print the values, secrets too.
+    model_config = SettingsConfigDict(hide_input_in_errors=True)
+
     environment: str = "local"
     port: int = 8000
 
@@ -31,6 +34,8 @@ class Settings(BaseSettings):
     valkey_cluster: bool = True
 
     llm_provider: Literal["mock", "anthropic"] = "mock"
+    anthropic_api_key: SecretStr = SecretStr("")
+    anthropic_model: str = "claude-haiku-5-5"
     # Experiments change these to imitate a slow or a talkative model.
     mock_first_token_seconds: float = 0.3
     mock_token_seconds: float = 0.02
@@ -46,6 +51,12 @@ class Settings(BaseSettings):
             raise ValueError("AUTH_MODE=dev is allowed only with ENVIRONMENT=local")
         if self.auth_mode == "cognito" and not (self.cognito_issuer and self.cognito_client_id):
             raise ValueError("AUTH_MODE=cognito needs COGNITO_ISSUER and COGNITO_CLIENT_ID")
+        return self
+
+    @model_validator(mode="after")
+    def check_llm(self) -> Self:
+        if self.llm_provider == "anthropic" and not self.anthropic_api_key.get_secret_value().strip():
+            raise ValueError("LLM_PROVIDER=anthropic needs ANTHROPIC_API_KEY")
         return self
 
     @property

@@ -27,14 +27,15 @@ class MockProvider:
 
     async def stream(self, request: ChatRequest) -> AsyncIterator[StreamChunk]:
         words = WORDS[request.language]
+        tokens_in = self.count_input(request)
         await asyncio.sleep(self.first_token_seconds)
         for i in range(self.tokens):
             if i == self.fail_after:
                 raise LLMError("mock failure")
             if i > 0:
                 await asyncio.sleep(self.token_seconds)
-            yield StreamChunk(text=words[i % len(words)] + " ")
-        yield StreamChunk(usage=Usage(self.count_input(request), self.tokens), stop_reason="end")
+            yield StreamChunk(text=words[i % len(words)] + " ", usage=Usage(tokens_in, i + 1))
+        yield StreamChunk(usage=Usage(tokens_in, self.tokens), stop_reason="end")
 
     @staticmethod
     def count_input(request: ChatRequest) -> int:

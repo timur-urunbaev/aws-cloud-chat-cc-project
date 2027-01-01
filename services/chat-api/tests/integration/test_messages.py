@@ -16,6 +16,8 @@ from app.llm.base import ChatRequest, StreamChunk
 from app.llm.mock import MockProvider
 from app.orchestrator import reply as reply_module
 from tests.conftest import bearer
+from tests.fake_anthropic import FakeAnthropic, end, start
+from tests.fake_anthropic import text as fake_text
 from tests.sse import messages, new_conversation, send, sending
 
 
@@ -101,6 +103,9 @@ async def test_closed_tab_stops_the_model(client: httpx.AsyncClient, state: Any)
         await asyncio.sleep(0.1)
     assert saved[1]["status"] == "interrupted"
     assert saved[1]["content"][0]["text"]
+    async with state.sessions() as session:
+        row = await session.scalar(select(Message).where(Message.id == saved[1]["id"]))
+    assert row.tokens_in > 0 and row.tokens_out > 0  # an interrupted reply costs money too
     assert not state.replies.replies
 
 
@@ -222,3 +227,16 @@ async def test_characters_the_database_cannot_store(client: httpx.AsyncClient) -
     assert (await client.patch(url, headers=headers, json={"title": "a\x00b"})).json()["title"] == "ab"
     broken = await client.post(f"{url}/messages", headers=headers, content=b'{"text": "\\ud800"}')
     assert (broken.status_code, broken.json()["code"]) == (422, "invalid_request")
+
+
+async def test_refused_question_is_not_sent_again(client: httpx.AsyncClient, state: Any) -> None:
+    details = {"type": "refusal", "category": "cyber", "explanation": None}
+    refusal = [start(), *fake_text(0, "Well"), *end("refusal", stop_details=details)]
+    fake = FakeAnthropic(refusal, [start(), *fake_text(0, "Hi"), *end()])
+    conversation = await new_conversation(client, "kim")
+    async with fake.provider() as provider:
+        state.provider = provider
+        refused = (await send(client, "kim", conversation, "something bad"))[-1]
+        assert (refused[0], refused[1]["code"], refused[1]["retryable"]) == ("error", "refused", False)
+        assert (await send(client, "kim", conversation, "hello"))[-1][0] == "done"
+    assert fake.requests[1]["messages"] == [{"role": "user", "content": [{"type": "text", "text": "hello"}]}]
