@@ -35,7 +35,7 @@ if [ "${budgets:-0}" -gt 0 ] 2>/dev/null; then ok "budgets: $budgets"; else warn
 # An organization policy (SCP) can block a region even for an administrator.
 if error=$(aws ec2 describe-availability-zones --query 'AvailabilityZones[].ZoneName' --output text 2>&1 >/dev/null); then
   ok "region $AWS_REGION is available"
-elif echo "$error" | grep -q "service control policy"; then
+elif [[ $error == *"service control policy"* ]]; then
   fail "region $AWS_REGION is blocked by an organization policy"
 else
   fail "cannot use EC2 in region $AWS_REGION"

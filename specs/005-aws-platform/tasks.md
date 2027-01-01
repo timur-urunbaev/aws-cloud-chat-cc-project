@@ -28,9 +28,10 @@ description: "Tasks for 005-aws-platform"
 - [X] T012 [US1] Secrets Manager entries for LLM keys and MCP tokens (values set out-of-band)
 - [X] T013 [US1] Wire 6 services via `ecs-service` in `envs/dev/main.tf`
 - [ ] T014 [US1] `scripts/smoke.sh` (healthz, login token, one chat message with Mock)
-- [ ] T015 [US1] Measure apply/destroy time; verify no leftovers via tag search
-  - 2026-12-29, partial: the destroy leaves nothing billable. The tag search lists deleted ECS objects for a while, so check each service directly. Slowest steps: RDS create 8m52s, VPC origin create 9m19s and delete 7m12s; the second half of the destroy (73 resources) took 12m39s.
-  - Still to measure: one uninterrupted apply (goal: 20 min or less) and destroy. The first apply was split by the RDS error, the destroy by the laptop sleeping.
+- [X] T015 [US1] Measure apply/destroy time; verify no leftovers via tag search
+  - 2027-01-01, from zero with `scripts/morning-up.sh`: API answers after 15m58s (goal: 20 min or less). `scripts/nightly-down.sh`: 24m30s, nothing billable left.
+  - Slowest steps: VPC origin and RDS, about 9 min each, in parallel; then CloudFront.
+  - The tag search lists deleted resources for hours, so the script asks each service directly.
 
 ## Phase 4: User Story 2 - CI/CD (P1)
 
@@ -46,7 +47,7 @@ description: "Tasks for 005-aws-platform"
 - [ ] T022 [US3] CloudTrail, Budgets 50/80/100 % of $100, activate `component` cost allocation tag
   - Done 2026-12-29: CloudTrail and the budget, in `infra/bootstrap`. The budget is yearly because the $100 is for the whole course.
   - Open, manual: activate the tags in the organization's management account (`docs/runbook.md`); a member account is not allowed to.
-- [ ] T023 [US3] `scripts/nightly-down.sh` / `morning-up.sh` (destroy/apply or scale-to-zero + RDS stop)
+- [X] T023 [US3] `scripts/nightly-down.sh` / `morning-up.sh` (destroy/apply; scale-to-zero would still pay for NAT, ALB and Valkey)
 
 ## Phase 6: User Story 4 - Elastic runtime (P2)
 
