@@ -6,6 +6,7 @@ const PATHS = {
   forward: "M5 12h14M13 6l6 6-6 6",
   stop: "M7 7h10v10H7z",
   more: "M12 5h.01M12 12h.01M12 19h.01",
+  check: "m5 13 4 4L19 7",
   close: "M6 6l12 12M18 6 6 18",
   settings:
     "M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M16 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4M10 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4M18 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4",

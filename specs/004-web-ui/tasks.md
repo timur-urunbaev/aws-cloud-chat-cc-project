@@ -6,7 +6,7 @@ description: "Tasks for 004-web-ui"
 
 **Owner**: Timur (decided 2027-01-02).
 
-**State**: the chat itself works. What needs the services (002) or confirmations (003) is open: T004, T010 tool rows,
+**State**: the chat itself works. What needs the services (002) or confirmations (003) is open: T004,
 T012-T018, T021, T023.
 
 ## Phase 1: Setup
@@ -26,7 +26,7 @@ T012-T018, T021, T023.
 
 - [X] T008 [P] [US1] Unit tests for SSE parser and chat store state transitions
 - [X] T009 [US1] Chat page: message list (plain assistant text, user dark boxes), glass input, send/cancel
-- [ ] T010 [US1] Tool rows and status → mascot wiring (the mascot is done; tool rows follow with 002)
+- [X] T010 [US1] Tool rows and status → mascot wiring
 - [X] T011 [US1] Error/retry handling; Playwright e2e desktop + mobile
 
 ## Phase 4: User Story 2 - Confirmation cards (P1)

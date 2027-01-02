@@ -1,7 +1,7 @@
 import pytest
+from api_common.error_texts import ERRORS
 
 from app.i18n.detect import detect_language
-from app.i18n.errors import ERRORS
 
 
 @pytest.mark.parametrize(

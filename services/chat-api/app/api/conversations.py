@@ -6,6 +6,10 @@ import uuid
 from datetime import datetime
 from typing import Annotated, Any, Literal
 
+from api_common.auth import CurrentUser
+from api_common.db import Session
+from api_common.errors import ApiError
+from api_common.models import Conversation, Message, User
 from fastapi import APIRouter, Query
 from pydantic import BaseModel, ConfigDict, StringConstraints
 from sqlalchemy import select, tuple_
@@ -13,10 +17,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm.attributes import flag_modified
 
 from app.api.text import WithoutNul
-from app.auth.jwt import CurrentUser
-from app.db.models import Conversation, Message, User
-from app.db.session import Session
-from app.errors import ApiError
 
 router = APIRouter(prefix="/conversations")
 

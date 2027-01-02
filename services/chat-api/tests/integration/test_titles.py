@@ -4,9 +4,9 @@ from typing import Any
 
 import httpx
 import pytest
+from api_common.models import LLMCall, Message
 from sqlalchemy import select
 
-from app.db.models import LLMCall, Message
 from app.llm.base import ChatRequest, LLMError, StreamChunk, Usage
 from app.llm.mock import MockProvider
 from app.orchestrator import title as title_module

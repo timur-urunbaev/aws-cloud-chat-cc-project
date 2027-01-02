@@ -17,12 +17,20 @@ services:
     image: valkey/valkey:8-alpine
     ports: ["127.0.0.1:6379:6379"]
 
-  chat-api:
+  mcp-taxi:
     build:
       context: .
-      dockerfile: services/chat-api/Dockerfile
-    command: ["uvicorn", "app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "app", "--no-access-log"]
+      dockerfile: services/mcp-taxi/Dockerfile
     environment:
+      ENVIRONMENT: local
+      MCP_AUTH_TOKEN: local-mcp-token
+
+  registry-api:
+    build:
+      context: .
+      dockerfile: services/registry-api/Dockerfile
+    command: ["uvicorn", "app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "app", "--no-access-log"]
+    environment: &api
       ENVIRONMENT: local
       AUTH_MODE: dev
       DB_HOST: postgres
@@ -33,16 +41,38 @@ services:
       VALKEY_HOST: valkey
       VALKEY_TLS: "false"
       VALKEY_CLUSTER: "false"
+      INTERNAL_API_TOKEN: local-internal-token
+      MCP_AUTH_TOKEN: local-mcp-token
+      AWS_EMF_ENVIRONMENT: local
+      AWS_EMF_NAMESPACE: Xop
+    ports: ["127.0.0.1:8001:8000"]
+    volumes: ["./services/registry-api/app:/app/app:ro"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      valkey: { condition: service_started }
+      mcp-taxi: { condition: service_started }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+      interval: 2s
+      retries: 20
+
+  chat-api:
+    build:
+      context: .
+      dockerfile: services/chat-api/Dockerfile
+    command: ["uvicorn", "app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "app", "--no-access-log"]
+    environment:
+      <<: *api
+      REGISTRY_URL: http://registry-api:8000/api/registry
       LLM_PROVIDER: ${LLM_PROVIDER:-mock}
       MOCK_TOKENS: 150 # about 3 s, long enough to press "stop"
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
-      AWS_EMF_ENVIRONMENT: local
-      AWS_EMF_NAMESPACE: Xop
     ports: ["127.0.0.1:8000:8000"]
     volumes: ["./services/chat-api/app:/app/app:ro"]
     depends_on:
       postgres: { condition: service_healthy }
       valkey: { condition: service_started }
+      registry-api: { condition: service_healthy }
 
 volumes:
   postgres:

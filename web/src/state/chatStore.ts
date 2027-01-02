@@ -8,6 +8,7 @@ import {
   type Message,
 } from "../api/queries";
 import { readEvents, type BusyState } from "../api/sse";
+import { toBlocks, toRows, toText, type ToolRow } from "./tools";
 
 /** `text` is from the API in the user's language, null for a lost connection. */
 export interface ReplyError {
@@ -22,6 +23,7 @@ export interface Live {
   state: BusyState;
   replyId: string;
   reply: string;
+  tools: ToolRow[];
   stopping: boolean;
   error: ReplyError | null;
 }
@@ -69,10 +71,11 @@ function finish(id: string, status: Message["status"]): void {
     messageId: string,
     text: string,
     ended: Message["status"],
+    tools: ToolRow[] = [],
   ): Message => ({
     id: messageId,
     role,
-    content: text ? [{ type: "text", text }] : [],
+    content: [...toBlocks(tools), ...(text ? [{ type: "text", text }] : [])],
     status: ended,
     created_at: new Date().toISOString(),
   });
@@ -84,7 +87,7 @@ function finish(id: string, status: Message["status"]): void {
         messages: [
           ...before(old.messages, live.question.id),
           message("user", live.question.id, live.question.text, "complete"),
-          message("assistant", live.replyId || crypto.randomUUID(), live.reply, status),
+          message("assistant", live.replyId || crypto.randomUUID(), live.reply, status, live.tools),
         ],
       },
   );
@@ -109,7 +112,7 @@ async function run(id: string, question: Live["question"], repeat: boolean): Pro
   if (isRunning(getLive(id))) return;
   const controller = new AbortController();
   streams.set(id, controller);
-  set(id, { question, state: "thinking", replyId: "", reply: "", stopping: false, error: null });
+  set(id, { question, state: "thinking", replyId: "", reply: "", tools: [], stopping: false, error: null });
   const fail = (error: ReplyError) => {
     if (lives.get(id)?.stopping) finish(id, "interrupted");
     else change(id, { error });
@@ -123,6 +126,20 @@ async function run(id: string, question: Live["question"], repeat: boolean): Pro
       else if (event === "status") change(id, { state: data.state });
       else if (event === "delta")
         change(id, { reply: (lives.get(id)?.reply ?? "") + data.text, state: "writing" });
+      else if (event === "tool_call") {
+        const { reply = "", tools = [] } = lives.get(id) ?? {};
+        const { tool_call_id, service, tool } = data;
+        change(id, {
+          tools: [...tools, { id: tool_call_id, service, tool, state: "running" }],
+          // What follows is a new paragraph.
+          reply: reply && reply.trimEnd() + "\n\n",
+        });
+      } else if (event === "tool_result")
+        change(id, {
+          tools: (lives.get(id)?.tools ?? []).map((row) =>
+            row.id === data.tool_call_id ? { ...row, state: data.ok ? "done" : "failed" } : row,
+          ),
+        });
       else if (event === "error")
         return fail({ code: data.code, text: data.message_localized, retryable: data.retryable });
       else if (event === "done") return finish(id, data.status);
@@ -163,6 +180,7 @@ export interface Turn {
   id: string;
   role: "user" | "assistant";
   text: string;
+  tools: ToolRow[];
   status: Message["status"];
 }
 
@@ -175,7 +193,8 @@ export function toTurns(messages: Message[], live: Live | null): Turn[] {
     .map((message) => ({
       id: message.id,
       role: message.role as Turn["role"],
-      text: message.content.map((block) => (block.type === "text" ? (block.text ?? "") : "")).join(""),
+      text: toText(message.content),
+      tools: toRows(message.content),
       status: message.status,
     }));
 }

@@ -38,12 +38,13 @@ class AnthropicProvider:
             # One breakpoint after the tools and the system prompt, one at the end of the messages.
             "system": [{"type": "text", "text": request.system, "cache_control": CACHE}],
             "cache_control": CACHE,
-            "messages": to_claude(request.messages),
+            "messages": to_claude(request.messages if request.tools else without_calls(request.messages)),
             # Thinking cannot be seen and counts as output. In a chat a little is enough.
             "output_config": {"effort": "low"},
         }
         if request.tools:
-            parameters["tools"] = list(request.tools)
+            choice = "auto" if request.may_use_tools else "none"
+            parameters |= {"tools": list(request.tools), "tool_choice": {"type": choice}}
 
         characters = 0
         try:
@@ -79,6 +80,21 @@ class AnthropicProvider:
                 if block.type == "tool_use":
                     yield StreamChunk(tool_use=ToolUse(block.id, block.name, dict(block.input)))
         yield StreamChunk(usage=usage, stop_reason=to_stop_reason(message), native=to_native(message))
+
+
+def without_calls(messages: Sequence[ChatMessage]) -> list[ChatMessage]:
+    """For a request without tools. Results of earlier calls become text next to the question.
+
+    Claude would say nothing at all if it wanted a tool that it has used before and that is gone.
+    """
+    flat = []
+    for message in messages:
+        for block in message.content:
+            if block["type"] == "tool_result":
+                flat.append(ChatMessage("user", [{"type": "text", "text": block["content"]}]))
+            elif block["type"] == "text":
+                flat.append(ChatMessage(message.role, [block]))
+    return flat
 
 
 def to_claude(messages: Sequence[ChatMessage]) -> list[dict[str, Any]]:

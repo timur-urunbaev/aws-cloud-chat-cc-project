@@ -2,8 +2,8 @@ import json
 
 import pytest
 
-from app.db.models import uuid7
-from app.telemetry.metrics import emit
+from api_common.metrics import emit
+from api_common.models import uuid7
 
 
 async def test_metric_format(capsys: pytest.CaptureFixture[str]) -> None:

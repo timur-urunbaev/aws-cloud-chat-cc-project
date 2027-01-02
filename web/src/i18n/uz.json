@@ -52,5 +52,11 @@
   "account": "Hisob",
   "signOut": "Chiqish",
   "name": "Ismingiz",
-  "nameHint": "Sayt sizga shunday murojaat qiladi"
+  "nameHint": "Sayt sizga shunday murojaat qiladi",
+  "usedServices": "Foydalanilgan xizmatlar",
+  "toolFailed": "javob olinmadi",
+  "tool_estimate_fare": "safar narxi",
+  "tool_ride_status": "taksi holati",
+  "tool_scooters_nearby": "yaqin atrofdagi samokatlar",
+  "tool_transit_route": "metro yo‘nalishi"
 }

@@ -45,9 +45,10 @@ then AWS runs a stub.
 | `MCP_TOKEN_PREFIX` | env | `xop-dev/mcp/`. The token of `mcp-taxi` is the secret `xop-dev/mcp/mcp-taxi` |
 
 MCP tokens are read at run time with `secretsmanager:GetSecretValue`, allowed only
-under this prefix. Seed `mcp_servers.auth_secret_arn` with the secret **name**: the API
-accepts it, while the ARN changes each time the environment is recreated. The token of
-a server registered live must be stored under the same prefix.
+under this prefix. `mcp_servers.auth_secret` holds the **name** below the prefix (`mcp-taxi`):
+the ARN changes each time the environment is recreated. The token of a server registered
+live must be stored under the same prefix. Locally there are no secrets: with
+`MCP_AUTH_TOKEN` set, that token is sent to every server.
 
 ## chat-api only
 

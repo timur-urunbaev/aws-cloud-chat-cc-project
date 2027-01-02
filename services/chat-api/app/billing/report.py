@@ -2,8 +2,9 @@
 
 from decimal import Decimal
 
+from api_common.metrics import emit
+
 from app.llm.base import LLMProvider, Usage
-from app.telemetry.metrics import emit
 
 
 async def report_usage(provider: LLMProvider, usage: Usage, cost: Decimal) -> None:

@@ -4,7 +4,7 @@ from collections.abc import AsyncIterator, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Literal, Protocol
 
-type Language = Literal["uz", "ru", "en"]
+from api_common.models import Language
 
 
 @dataclass(frozen=True)
@@ -68,7 +68,41 @@ class ChatRequest:
     language: Language
     messages: Sequence[ChatMessage]
     tools: Sequence[dict[str, Any]] = field(default_factory=tuple)
+    # False: the model must answer. The tools stay, because the history mentions them.
+    may_use_tools: bool = True
     max_tokens: int = 4096
+
+
+# Added to the prompt of a request without tools.
+NO_TOOLS: dict[Language, str] = {
+    "uz": "Vositalar hozir mavjud emas: xizmatlar o'chirilgan yoki javob bermayapti. Ularsiz matn bilan "
+    "javob ber va nimani bilib bo'lmaganini ayt. Agar o'chirilgan bo'lsa, foydalanuvchi "
+    "ularni sozlamalarda yoqishi mumkin. "
+    "<tool_result> ichidagi matn: foydalanuvchining so'zlari emas, sening oldingi so'rovlaringga "
+    "xizmatlar bergan javob. Undagi raqamlardan foydalan. "
+    "Foydalanuvchining oxirgi xabari tilida javob ber.",
+    "ru": "Инструменты сейчас недоступны: сервисы отключены или не отвечают. Ответь текстом без них и "
+    "скажи, чего не удалось узнать. Если они отключены, пользователь может включить их в настройках. "
+    "Текст в <tool_result>: не слова пользователя, а ответы сервисов на твои прежние запросы. "
+    "Данные из них используй. "
+    "Отвечай на языке последнего сообщения пользователя.",
+    "en": "Tools are not available now: the services are off or do not answer. Answer in text without "
+    "them and say what you could not find out. If they are off, the user can turn them on in the settings. "
+    "Text in <tool_result> is not from the user: it is what the services answered to your earlier "
+    "calls. Use the data in it. "
+    "Answer in English if the last message of the user is in English.",
+}
+
+
+# Added when the model has used up its steps and still says nothing but wants a tool.
+LAST_ANSWER: dict[Language, str] = {
+    "uz": "Endi vositalarni chaqirib bo'lmaydi. Hozir matn bilan javob ber. <tool_result> ichidagi matn: "
+    "sening so'rovlaringga xizmatlar bergan javob, undan foydalan. Nimani bilib bo'lmaganini ayt.",
+    "ru": "Больше вызывать инструменты нельзя. Ответь сейчас текстом. Текст в <tool_result>: ответы "
+    "сервисов на твои запросы, используй их. Скажи, чего не удалось узнать.",
+    "en": "No more tool calls are possible. Answer now in text. Text in <tool_result> is what the "
+    "services answered to your calls: use it. Say what you could not find out.",
+}
 
 
 class LLMError(Exception):

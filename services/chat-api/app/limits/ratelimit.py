@@ -1,31 +1,14 @@
-"""Valkey client and the limit on messages per user."""
+"""The limit on messages per user."""
 
 import time
 import uuid
 
 import structlog
-from redis.asyncio import Redis, RedisCluster
+from api_common.errors import ApiError
+from api_common.valkey import Valkey
 from redis.exceptions import RedisError
 
-from app.config import Settings
-from app.errors import ApiError
-
 log = structlog.get_logger()
-
-type Valkey = Redis | RedisCluster
-
-
-def create_valkey(settings: Settings) -> Valkey:
-    """Does not connect yet. ElastiCache Serverless speaks only the cluster protocol."""
-    client = RedisCluster if settings.valkey_cluster else Redis
-    return client(
-        host=settings.valkey_host,
-        port=settings.valkey_port,
-        ssl=settings.valkey_tls,
-        decode_responses=True,
-        socket_connect_timeout=2,
-        socket_timeout=2,
-    )
 
 
 class RateLimiter:

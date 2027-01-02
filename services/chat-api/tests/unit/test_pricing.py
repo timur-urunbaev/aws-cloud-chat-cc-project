@@ -1,8 +1,9 @@
 from datetime import date
 from decimal import Decimal
 
+from api_common.models import ProviderPrice
+
 from app.billing.pricing import cost_usd
-from app.db.models import ProviderPrice
 from app.llm.base import Usage
 
 PRICE = ProviderPrice(

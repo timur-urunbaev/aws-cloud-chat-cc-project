@@ -5,12 +5,12 @@ from collections.abc import AsyncIterator, Awaitable, Callable
 from dataclasses import dataclass, field, replace
 from typing import Any
 
-from app.llm.base import ChatMessage, ChatRequest, LLMError, LLMProvider, ToolUse, Usage
+from app.llm.base import LAST_ANSWER, ChatMessage, ChatRequest, LLMError, LLMProvider, ToolUse, Usage
 
 MAX_STEPS = 6  # FR-014
 
 type Event = tuple[str, dict[str, Any]]
-# Returns one tool_result block for each call. Comes with 002.
+# Returns one tool_result block for each call.
 type RunTools = Callable[[list[ToolUse]], Awaitable[list[dict[str, Any]]]]
 
 
@@ -39,9 +39,10 @@ async def run(
 ) -> AsyncIterator[Event]:
     """Yields SSE events and fills `turn`. Raises LLMError if the provider fails."""
     started = time.perf_counter()
-    for step in range(1, MAX_STEPS + 1):
-        if step == MAX_STEPS:
-            request = replace(request, tools=())  # so that the model has to answer
+    reminded = not request.tools  # then the prompt says so already
+    for step in range(1, MAX_STEPS + 2):
+        if step >= MAX_STEPS:
+            request = replace(request, may_use_tools=False)
         yield "status", {"state": "thinking"}
 
         tool_uses: list[ToolUse] = []
@@ -66,6 +67,11 @@ async def run(
             stop_reason = chunk.stop_reason or stop_reason
             native = chunk.native or native
 
+        if stop_reason == "end" and not (writing or tool_uses or reminded):
+            reminded = True
+            system = f"{request.system}\n{LAST_ANSWER[request.language]}"
+            request = replace(request, system=system, tools=())
+            continue
         if stop_reason is None or not (writing or tool_uses):
             raise LLMError("empty or truncated reply")
         if not tool_uses or run_tools is None:

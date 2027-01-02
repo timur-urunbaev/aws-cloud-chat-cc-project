@@ -5,13 +5,13 @@ import textwrap
 import uuid
 
 import structlog
+from api_common.models import Conversation, Language, LLMCall
 from sqlalchemy import func, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.billing.pricing import price_usage
 from app.billing.report import report_usage
-from app.db.models import Conversation, LLMCall
-from app.llm.base import ChatMessage, ChatRequest, Language, LLMError, LLMProvider, Usage
+from app.llm.base import ChatMessage, ChatRequest, LLMError, LLMProvider, Usage
 
 log = structlog.get_logger()
 

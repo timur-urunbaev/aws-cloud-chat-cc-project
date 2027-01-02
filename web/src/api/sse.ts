@@ -4,6 +4,8 @@ export type ChatEvent =
   | { event: "message_start"; data: { message_id: string } }
   | { event: "status"; data: { state: BusyState } }
   | { event: "delta"; data: { text: string } }
+  | { event: "tool_call"; data: { tool_call_id: string; service: string; tool: string } }
+  | { event: "tool_result"; data: { tool_call_id: string; ok: boolean } }
   | { event: "error"; data: { code: string; message_localized: string; retryable: boolean } }
   | { event: "done"; data: { message_id: string; status: "complete" | "interrupted" } };
 

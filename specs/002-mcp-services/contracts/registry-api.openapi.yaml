@@ -22,7 +22,7 @@ components:
       properties:
         name: {type: string}
         url: {type: string, format: uri}
-        auth_secret_arn: {type: string, nullable: true}
+        auth_secret: {type: string, nullable: true, description: name of the secret under MCP_TOKEN_PREFIX}
         services:
           type: array
           items: {type: object, required: [slug, name_uz, name_ru, name_en, category], properties: {slug: {type: string}, name_uz: {type: string}, name_ru: {type: string}, name_en: {type: string}, category: {type: string}, logo_url: {type: string}}}
@@ -44,7 +44,7 @@ paths:
   /services/{slug}/settings:
     parameters: [{name: slug, in: path, required: true, schema: {type: string}}]
     put:
-      summary: User enables/disables a service and sets permissions (permissions schema in 003)
+      summary: User enables/disables a service and sets permissions (permissions schema in 003, until then they give 422)
       requestBody: {content: {application/json: {schema: {type: object, properties: {enabled: {type: boolean}, permissions: {type: object}}}}}}
       responses: {'200': {description: OK}}
   /servers:
@@ -71,7 +71,7 @@ paths:
       responses: {'200': {description: OK}}
   /internal/effective-tools/{user_id}:
     get:
-      summary: Effective tool list for chat-api (Service Connect only, not routed by ALB)
+      summary: Effective tool list for chat-api (Service Connect only, not routed by ALB; bearer INTERNAL_API_TOKEN)
       security: []
       parameters: [{name: user_id, in: path, required: true, schema: {type: string, format: uuid}}]
       responses: {'200': {description: OK}}

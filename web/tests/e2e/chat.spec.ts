@@ -48,6 +48,29 @@ test("a question, the mascot at work, the reply and the history", async ({ page 
   expect(card!.x + card!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
 });
 
+test("a question about a taxi asks the service", async ({ page }) => {
+  // After a start the registry needs a few seconds to find the tools.
+  const token = await (await page.request.get("/dev/token?name=e2e-registry")).text();
+  const health = async () => {
+    const response = await page.request.get("/api/registry/services?q=yandex-go", {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    return ((await response.json()) as { health: string }[])[0]?.health;
+  };
+  await expect.poll(health, { timeout: 15_000 }).toBe("healthy");
+
+  await openNewChat(page);
+  await ask(page, "Сколько стоит такси до Чорсу?");
+  const row = page.getByRole("list", { name: "Использованные сервисы" }).getByRole("listitem");
+  await expect(row).toHaveText("Yandex Go · цена поездки");
+  await expect(row).toHaveAttribute("data-state", "done");
+  await replied(page);
+  await page.reload();
+  await expect(row).toHaveAttribute("data-state", "done");
+  await expect(page.locator(".prose")).not.toBeEmpty();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});
+
 test("a lost connection is repeated without a second question", async ({ page }) => {
   await openNewChat(page);
   await page.route("**/messages", async (route) => {

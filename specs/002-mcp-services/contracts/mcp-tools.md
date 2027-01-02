@@ -6,12 +6,13 @@ Transport: MCP Streamable HTTP, stateless. Every write/payment tool requires
 
 ## mcp-taxi
 ### yandex-go
-- `estimate_fare(from: str, to: str, time?: iso8601, tariff?: "econom"|"comfort"|"business")` → `{price_uzs, eta_min, distance_km}` [read]
+`time` is `HH:MM` in Tashkent. Places are names: an unknown one is an error that lists the known ones.
+- `estimate_fare(to, from?, time?, tariff?: "econom"|"comfort"|"business")` → `{from, to, tariff, price_uzs, eta_min, trip_min, distance_km}` [read]. Without `from`: the city centre
 - `book_ride(from, to, time?, tariff, idempotency_key)` → `{ride_id, status, price_uzs, driver?}` [write]
 - `ride_status(ride_id)` → `{status, eta_min, driver}` [read]
 - `cancel_ride(ride_id, idempotency_key)` → `{status}` [write]
-- `scooters_nearby(location)` → `{items[]}` [read]
-- `transit_route(from, to)` → `{steps[], duration_min}` [read]
+- `scooters_nearby(location)` → `{near, items[{id, distance_m, battery_percent, price_per_min_uzs}]}` [read]
+- `transit_route(from, to)` → `{steps[{kind, line?, from, to, duration_min}], duration_min}` [read]
 
 ## mcp-food
 ### yandex-eda, uzum-tezkor (same tool set, different fixtures)

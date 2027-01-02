@@ -19,7 +19,7 @@
 | name | text UNIQUE | |
 | url | text | `http://mcp-food:8080/yandex-eda/mcp` or external HTTPS |
 | transport | text DEFAULT 'streamable-http' | |
-| auth_secret_arn | text NULL | Secrets Manager ARN, never the value |
+| auth_secret | text NULL | name of the secret under `MCP_TOKEN_PREFIX`, never the value |
 | health | text ('unknown','healthy','unhealthy') | |
 | consecutive_failures | int | |
 | last_refreshed_at, last_checked_at | timestamptz | |
@@ -33,7 +33,7 @@
 | service_slug | text FK services | |
 | name | text | namespaced `{service_slug}.{tool}`; UNIQUE |
 | description | text | |
-| input_schema | jsonb | validated JSON Schema |
+| input_schema | jsonb NULL | validated JSON Schema; NULL: the server does not offer the tool now, so it is hidden |
 | annotations | jsonb | MCP hints (readOnlyHint, destructiveHint) — advisory only |
 | policy | text ('read','write','payment') | authoritative, set by admin |
 | max_amount_uzs | bigint NULL | for payment tools |
@@ -64,4 +64,5 @@
 | error | text NULL | |
 | created_at, updated_at | timestamptz | |
 
-Valkey: `tools:user:{user_id}` (effective list, TTL 300 s), `tools:version` (bumped on change).
+Valkey: `tools:user:{user_id}:{version}` (effective list, TTL 300 s), `tools:version` (bumped on
+every change of the registry or of a user's settings, so older lists are never read again).

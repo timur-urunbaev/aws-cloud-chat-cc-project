@@ -7,10 +7,10 @@ from typing import Annotated, Any
 from fastapi import Depends, Request
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
 
-from app.config import Settings
+from api_common.config import ApiSettings
 
 
-def create_engine(settings: Settings) -> AsyncEngine:
+def create_engine(settings: ApiSettings) -> AsyncEngine:
     """Does not connect yet, so the service starts and stays healthy without a database."""
     connect_args: dict[str, Any] = {"timeout": 5}
     if settings.db_tls:

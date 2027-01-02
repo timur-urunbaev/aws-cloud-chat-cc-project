@@ -149,6 +149,8 @@ class DeployTest(unittest.TestCase):
         shared = self.commit("services/mcp-common/a.py")
         self.commit("README.md")
         self.assertEqual(deploy.image_tags(), {"chat-api": first, "mcp-taxi": shared})
+        api = self.commit("services/api-common/a.py")
+        self.assertEqual(deploy.image_tags(), {"chat-api": api, "mcp-taxi": shared})
 
     def test_plan_without_services(self):
         self.commit("README.md")

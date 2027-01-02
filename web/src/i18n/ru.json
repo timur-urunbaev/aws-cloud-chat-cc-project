@@ -52,5 +52,11 @@
   "account": "Аккаунт",
   "signOut": "Выйти",
   "name": "Ваше имя",
-  "nameHint": "Так сайт будет к вам обращаться"
+  "nameHint": "Так сайт будет к вам обращаться",
+  "usedServices": "Использованные сервисы",
+  "toolFailed": "ответа нет",
+  "tool_estimate_fare": "цена поездки",
+  "tool_ride_status": "где такси",
+  "tool_scooters_nearby": "самокаты рядом",
+  "tool_transit_route": "маршрут на метро"
 }

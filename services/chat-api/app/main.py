@@ -6,21 +6,24 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 import httpx
+from api_common.auth import create_verifier
+from api_common.db import create_engine
+from api_common.errors import ApiError, handle_api_error, handle_invalid_request
+from api_common.logs import RequestLogMiddleware, configure_logging
+from api_common.mcp import MCPClient, MCPTokens
+from api_common.valkey import create_valkey
 from fastapi import APIRouter, FastAPI
 from fastapi.exceptions import RequestValidationError
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from app.api import admin, conversations, me, messages
-from app.auth.jwt import create_verifier
 from app.config import get_settings
-from app.db.session import create_engine
-from app.errors import ApiError, handle_api_error, handle_invalid_request
-from app.limits.ratelimit import RateLimiter, create_valkey
+from app.limits.ratelimit import RateLimiter
 from app.limits.streams import StreamLocks
 from app.llm.create import create_provider
 from app.orchestrator.reply import ActiveReplies
 from app.orchestrator.title import Titles
-from app.telemetry.logging import RequestLogMiddleware, configure_logging
+from app.tools.catalog import ToolCatalog
 
 
 @asynccontextmanager
@@ -35,6 +38,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.rate_limiter = RateLimiter(valkey, settings.messages_per_minute)
         app.state.stream_locks = StreamLocks(valkey)
         app.state.provider = create_provider(settings)
+        app.state.catalog = ToolCatalog(
+            http, settings.registry_url, settings.internal_api_token.get_secret_value()
+        )
+        app.state.mcp = MCPClient(MCPTokens(settings), settings.tool_timeout_seconds)
         app.state.token_budget = settings.conversation_token_budget
         app.state.titles = Titles(app.state.sessions)
         app.state.heartbeat_seconds = settings.heartbeat_seconds

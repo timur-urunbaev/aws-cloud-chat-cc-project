@@ -25,7 +25,7 @@ description: "Tasks for 001-chat-core"
 ## Phase 2: Foundational
 
 - [X] T006 Settings via pydantic-settings in `app/config.py` (secrets read from env injected by ECS `valueFrom`)
-- [X] T007 Async DB session + SQLAlchemy models for users, conversations, messages, provider_prices in `app/db/`
+- [X] T007 Async DB session + SQLAlchemy models for users, conversations, messages, provider_prices in `app/db/` (since 002 in `services/api-common`, as are T009 to T011)
 - [X] T008 Alembic initial migration + seed provider_prices in `migrations/`
 - [X] T009 [P] Cognito JWKS validation + user upsert dependency in `app/auth/jwt.py` (dev mode with static JWKS)
 - [X] T010 [P] Structured JSON logging with request_id/conversation_id middleware in `app/telemetry/logging.py`
