@@ -3,7 +3,8 @@
 1. Docker must be running. No keys are needed: the default is `LLM_PROVIDER=mock`.
 2. `docker compose run --rm --build chat-api alembic upgrade head`
 3. `docker compose up -d chat-api`. Changes in `app/` are picked up at once; run with `--build` after a change of
-   dependencies. `mcp-taxi`, `registry-api` and `web` follow with 002 and 004.
+   dependencies. `mcp-taxi` and `registry-api` follow with 002.
+   The website: `./scripts/web-local.sh` (with `--claude` for real replies), see `web/README.md`.
 4. Locally, auth uses `AUTH_MODE=dev`; the service refuses to start with it in AWS. Works already:
    ```bash
    curl -H "Authorization: Bearer $(./scripts/dev-token.sh alice)" localhost:8000/api/me
