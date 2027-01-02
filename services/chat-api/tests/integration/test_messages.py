@@ -1,6 +1,7 @@
 import asyncio
 import json
 import time
+import uuid
 from collections.abc import AsyncIterator
 from decimal import Decimal
 from types import SimpleNamespace
@@ -240,3 +241,57 @@ async def test_refused_question_is_not_sent_again(client: httpx.AsyncClient, sta
         assert (refused[0], refused[1]["code"], refused[1]["retryable"]) == ("error", "refused", False)
         assert (await send(client, "kim", conversation, "hello"))[-1][0] == "done"
     assert fake.requests[1]["messages"] == [{"role": "user", "content": [{"type": "text", "text": "hello"}]}]
+
+
+async def post(client: httpx.AsyncClient, user: str, conversation: str, **body: str) -> httpx.Response:
+    url = f"/api/conversations/{conversation}/messages"
+    return await client.post(url, headers=bearer(user), json=body)
+
+
+async def test_sending_again_repeats_only_the_reply(client: httpx.AsyncClient, state: Any) -> None:
+    conversation = await new_conversation(client, "lea")
+    await post(client, "lea", conversation, text="first")
+    question = {"id": str(uuid.uuid4()), "text": "second"}
+    state.provider = MockProvider(0, 0, fail_after=1)
+    assert "event: error" in (await post(client, "lea", conversation, **question)).text
+
+    state.provider = recorder = Recorder()
+    assert "event: done" in (await post(client, "lea", conversation, **question)).text
+    saved = await messages(client, "lea", conversation)
+    assert [(m["role"], m["status"]) for m in saved] == [
+        ("user", "complete"), ("assistant", "complete"),
+        ("user", "complete"), ("assistant", "failed"), ("assistant", "complete"),
+    ]  # fmt: skip
+    assert saved[2]["id"] == question["id"]
+
+    await post(client, "lea", conversation, text="third")
+    asked = [
+        [(m.role, m.content[0]["text"]) for m in r.messages if m.role == "user"] for r in recorder.requests
+    ]
+    assert asked == [
+        [("user", "first"), ("user", "second")],
+        [("user", "first"), ("user", "second"), ("user", "third")],
+    ]
+    roles = [[m.role for m in r.messages] for r in recorder.requests]
+    assert roles == [["user", "assistant", "user"], ["user", "assistant"] * 2 + ["user"]]
+
+
+async def test_only_the_last_own_message_can_be_sent_again(client: httpx.AsyncClient) -> None:
+    conversation, other = await new_conversation(client, "max"), await new_conversation(client, "max")
+    old, new = {"id": str(uuid.uuid4()), "text": "a"}, {"id": str(uuid.uuid4()), "text": "b"}
+    for question in (old, new):
+        assert (await post(client, "max", conversation, **question)).status_code == 200
+    reply = (await messages(client, "max", conversation))[-1]["id"]
+    for where, body in [
+        (conversation, old),
+        (conversation, {**new, "text": "changed"}),
+        (conversation, {"id": reply, "text": "b"}),
+        (other, new),
+        (conversation, {"id": "x", "text": "b"}),
+    ]:
+        refused = await post(client, "max", where, **body)
+        assert (refused.status_code, refused.json()["code"]) == (422, "invalid_request")
+    foreign = await new_conversation(client, "nina")
+    assert (await post(client, "nina", foreign, **new)).status_code == 422
+    # The refusals have left no lock behind.
+    assert (await post(client, "max", conversation, **new)).status_code == 200

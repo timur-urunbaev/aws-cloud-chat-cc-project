@@ -41,6 +41,12 @@ components:
       type: object
       required: [text]
       properties:
+        id:
+          type: string
+          format: uuid
+          description: >-
+            Optional, chosen by the client. After a lost connection or a failed reply, send the last message again with
+            the same id and text: it gets a new reply and is not saved twice. Any other use of a known id is a 422.
         text: {type: string, maxLength: 4000}
         mentioned_services:
           type: array
