@@ -1,0 +1,12 @@
+{
+  "tariffs": [
+    {"id": "start", "name": "Start", "price_uzs_month": 35000, "internet_gb": 10, "minutes": 300, "sms": 100},
+    {"id": "optimal", "name": "Optimal", "price_uzs_month": 55000, "internet_gb": 30, "minutes": 800, "sms": 300},
+    {"id": "premium", "name": "Premium", "price_uzs_month": 95000, "internet_gb": 80, "minutes": 2000, "sms": 1000}
+  ],
+  "packages": [
+    {"id": "net-5", "name": "5 GB", "price_uzs": 18000, "internet_gb": 5, "days": 30},
+    {"id": "net-20", "name": "20 GB", "price_uzs": 42000, "internet_gb": 20, "days": 30},
+    {"id": "day-1", "name": "1 GB kunlik", "price_uzs": 4000, "internet_gb": 1, "days": 1}
+  ]
+}

@@ -16,7 +16,7 @@ Transport: MCP Streamable HTTP, stateless. Every write/payment tool requires
 
 ## mcp-food
 ### yandex-eda, uzum-tezkor (same tool set, different fixtures)
-- `search_restaurants(dish?: str, district?: str, open_now?: bool)` → `{items[{id, name, rating, eta_min, delivery_fee_uzs}]}` [read]
+- `search_restaurants(dish?: str, district?: str, open_now?: bool)` → `{near, items[{id, name, rating, distance_km, eta_min, delivery_fee_uzs, open_now, hours, dishes[{id, name, price_uzs}]}], offered_instead[]}` [read]. The nearest first, at most 5. `dish` may also be a product or the name of a restaurant; `offered_instead` lists what there is when nothing was found
 - `get_menu(restaurant_id)` → `{items[{id, name, price_uzs}]}` [read]
 - `create_order(restaurant_id, items[{id, qty}], address, idempotency_key)` → `{order_id, total_uzs, eta_min}` [write]
 - `order_status(order_id)` → `{status, eta_min}` [read]
@@ -28,10 +28,10 @@ Transport: MCP Streamable HTTP, stateless. Every write/payment tool requires
 - `get_balance()` → `{cards[{masked_pan, balance_uzs}]}` [read]
 - `pay_bill(provider_id, account, amount_uzs, card?, idempotency_key)` → `{payment_id, status}` [payment, max 1 000 000 UZS]
 - `transfer_p2p(recipient_masked_pan, amount_uzs, idempotency_key)` → `{transfer_id, status}` [payment, max 500 000 UZS]
-- `apply_installment(...)`, `change_card_limit(...)` [payment, disabled by default; exist to demonstrate permissions in 003]
+- `apply_installment(amount_uzs, months, idempotency_key)`, `change_card_limit(card, daily_limit_uzs, idempotency_key)` [payment, disabled by default; exist to demonstrate permissions in 003]
 ### ucell
-- `get_balance(msisdn)` → `{balance_uzs, packages[]}` [read]
-- `list_tariffs()` → `{items[]}` [read]
+- `get_balance(msisdn)` → `{msisdn, tariff, balance_uzs, packages[]}` [read]
+- `list_tariffs()` → `{items[], packages[]}` [read]
 - `top_up(msisdn, amount_uzs, idempotency_key)` → `{status}` [payment, max 200 000 UZS]
 - `activate_package(msisdn, package_id, idempotency_key)` → `{status}` [write]
 
@@ -43,4 +43,4 @@ Transport: MCP Streamable HTTP, stateless. Every write/payment tool requires
 ### uzum-market
 - `search_products(query, max_price_uzs?)` [read], `product_details(id)` (incl. installment info) [read], `create_order(product_id, qty, address, idempotency_key)` [write], `track_order(id)` [read]
 
-Fixture rule: same input → same output; ids derived from `sha256(idempotency_key)`.
+Fixture rule: same input → same output (only `open_now` and `period` follow the clock); ids derived from `sha256(idempotency_key)`.

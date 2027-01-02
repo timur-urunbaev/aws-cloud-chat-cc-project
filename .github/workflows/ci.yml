@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        service: [api-common, chat-api, registry-api, mcp-common, mcp-taxi]
+        service: [api-common, chat-api, registry-api, mcp-common, mcp-taxi, mcp-food, mcp-billing]
     name: ${{ matrix.service }}
     runs-on: ubuntu-24.04-arm # like the tasks in AWS
     timeout-minutes: 15

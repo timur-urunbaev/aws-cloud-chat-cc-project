@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from difflib import get_close_matches
 
 from mcp.server.mcpserver.exceptions import ToolError
+
 from mcp_common import fixture
 
 ROAD_FACTOR = 1.35  # roads are longer than a straight line

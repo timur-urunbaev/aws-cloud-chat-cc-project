@@ -1,8 +1,10 @@
 import asyncio
 import json
+from typing import Any
 
 import httpx
 import pytest
+from sqlalchemy import text
 
 from tests.conftest import alembic, bearer
 
@@ -68,3 +70,22 @@ def test_models_match_migrations(servers: None) -> None:
 def test_migration_can_be_undone(servers: None) -> None:
     alembic("downgrade", "base")
     alembic("upgrade", "head")
+
+
+async def test_catalogue_of_tools(client: httpx.AsyncClient, state: Any) -> None:
+    async with state.sessions() as session:
+        rows = (
+            await session.execute(text("SELECT name, policy, max_amount_uzs, enabled FROM mcp_tools"))
+        ).all()
+    policies = {row.name: row.policy for row in rows}
+    assert len(policies) == 25
+    # What only shows something can run without a question to the user.
+    shows = ("estimate", "ride_status", "scooters", "transit", "search", "get_", "list_", "order_status")
+    assert {name for name, policy in policies.items() if policy == "read"} == {
+        name for name in policies if name.split(".")[1].startswith(shows)
+    }
+    # Money moves only up to a limit, or not at all.
+    assert all(row.max_amount_uzs or not row.enabled for row in rows if row.policy == "payment")
+    assert {row.name for row in rows if not row.enabled} == {
+        "uzum-bank.apply_installment", "uzum-bank.change_card_limit",
+    }  # fmt: skip

@@ -99,6 +99,8 @@ async def api(servers: None, monkeypatch: pytest.MonkeyPatch) -> AsyncIterator[S
                 )
             )
             await session.execute(text("UPDATE mcp_tools SET input_schema = NULL"))
+            # One service is enough here, and the fake client offers the same to every server.
+            await session.execute(text("DELETE FROM mcp_servers WHERE name <> 'yandex-go'"))
             await session.execute(
                 text(
                     "DELETE FROM mcp_tools WHERE name NOT IN ('yandex-go.estimate_fare', 'yandex-go.ride_status',"

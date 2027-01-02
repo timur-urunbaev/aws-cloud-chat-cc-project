@@ -21,9 +21,21 @@ services:
     build:
       context: .
       dockerfile: services/mcp-taxi/Dockerfile
-    environment:
+    environment: &mcp
       ENVIRONMENT: local
       MCP_AUTH_TOKEN: local-mcp-token
+
+  mcp-food:
+    build:
+      context: .
+      dockerfile: services/mcp-food/Dockerfile
+    environment: *mcp
+
+  mcp-billing:
+    build:
+      context: .
+      dockerfile: services/mcp-billing/Dockerfile
+    environment: *mcp
 
   registry-api:
     build:
@@ -51,6 +63,8 @@ services:
       postgres: { condition: service_healthy }
       valkey: { condition: service_started }
       mcp-taxi: { condition: service_started }
+      mcp-food: { condition: service_started }
+      mcp-billing: { condition: service_started }
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
       interval: 2s

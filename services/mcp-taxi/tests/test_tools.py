@@ -1,37 +1,22 @@
-from typing import Any
-
 import pytest
 from mcp import Client
+from mcp_common.testing import Caller
 
 from app.server import server
 
 KEY = "0123456789ab"
-
-
-async def call(tool: str, **arguments: Any) -> dict[str, Any]:
-    async with Client(server) as client:
-        result = await client.call_tool(tool, arguments)
-    assert not result.is_error, result.content
-    return dict(result.structured_content or {})
-
-
-async def fails(tool: str, **arguments: Any) -> str:
-    async with Client(server) as client:
-        result = await client.call_tool(tool, arguments)
-    assert result.is_error
-    return str(result.content[0].text)  # type: ignore[union-attr]
+call = Caller(server)
+fails = call.fails
 
 
 async def test_tools_match_the_contract() -> None:
+    await call.check_contract(
+        reading={"estimate_fare", "ride_status", "scooters_nearby", "transit_route"},
+        writing={"book_ride", "cancel_ride"},
+    )
     async with Client(server) as client:
         tools = {tool.name: tool for tool in (await client.list_tools()).tools}
-    reading = {name for name, tool in tools.items() if tool.annotations and tool.annotations.read_only_hint}
-    assert reading == {"estimate_fare", "ride_status", "scooters_nearby", "transit_route"}
-    assert set(tools) - reading == {"book_ride", "cancel_ride"}
-    for name in set(tools) - reading:
-        assert "idempotency_key" in tools[name].input_schema["required"]
     assert tools["estimate_fare"].input_schema["required"] == ["to"]
-    assert all(tool.description for tool in tools.values())
 
 
 async def test_fare() -> None:
