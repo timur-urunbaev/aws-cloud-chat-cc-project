@@ -43,8 +43,15 @@ async def load_history(session: AsyncSession, conversation_id: uuid.UUID) -> lis
         .order_by(Message.created_at.desc(), Message.id.desc())
         .limit(HISTORY_MESSAGES)
     )
+    saved = latest.all()[::-1]
+    # Of several replies to one question only the last counts. After a question that is
+    # being asked again there is none yet.
+    last_question = max((i for i, m in enumerate(saved) if m.role == "user"), default=-1)
+    replies = [*(m.role == "assistant" for m in saved[1:]), False]
     history: list[Message] = []
-    for message in reversed(latest.all()):
+    for i, message in enumerate(saved):
+        if message.role == "assistant" and (replies[i] or i > last_question):
+            continue
         if message.status != "failed":
             history.append(message)
         elif history and history[-1].role == "user":

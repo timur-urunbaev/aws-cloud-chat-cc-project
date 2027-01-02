@@ -2,10 +2,10 @@ name: ci
 
 on:
   pull_request:
-    paths: ["services/**", "fixtures/**", ".dockerignore", ".github/workflows/ci.yml"]
+    paths: ["services/**", "fixtures/**", "web/**", "docker-compose.yml", ".dockerignore", ".github/workflows/ci.yml"]
   push:
     branches: [main]
-    paths: ["services/**", "fixtures/**", ".dockerignore", ".github/workflows/ci.yml"]
+    paths: ["services/**", "fixtures/**", "web/**", "docker-compose.yml", ".dockerignore", ".github/workflows/ci.yml"]
 
 permissions:
   contents: read
@@ -52,3 +52,38 @@ jobs:
 
       - name: Image
         run: docker build --file Dockerfile --tag ${{ matrix.service }} ../..
+
+  web:
+    runs-on: ubuntu-24.04 # has Chrome, unlike the ARM one
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: web/package.json
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Types and build
+        run: npm run build
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Start chat-api with the mock model
+        run: |
+          docker compose run --rm --build -T chat-api alembic upgrade head
+          docker compose up -d --wait chat-api
+
+      - name: Browser tests
+        run: npm run e2e

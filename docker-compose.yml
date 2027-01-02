@@ -34,6 +34,7 @@ services:
       VALKEY_TLS: "false"
       VALKEY_CLUSTER: "false"
       LLM_PROVIDER: ${LLM_PROVIDER:-mock}
+      MOCK_TOKENS: 150 # about 3 s, long enough to press "stop"
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       AWS_EMF_ENVIRONMENT: local
       AWS_EMF_NAMESPACE: Xop

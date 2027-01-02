@@ -11,11 +11,11 @@ invalidation on deploy.
 
 ## Technical Context
 
-**Language/Version**: TypeScript 5, Node 22 (build only)
+**Language/Version**: TypeScript 6, Node 24 (build only)
 
-**Primary Dependencies**: React 19, Vite, Tailwind CSS, TanStack Query, oidc-client-ts, i18next, @microsoft/fetch-event-source (or own parser), Framer Motion (mascot), Radix UI primitives (dropdown, switch)
+**Primary Dependencies**: React 19, Vite, Tailwind CSS 4, TanStack Query, wouter, oidc-client-ts, i18next, react-markdown, Radix UI (dropdown). Own SSE parser; the mascot is animated in CSS
 
-**Storage**: none (tokens in memory + refresh via Cognito)
+**Storage**: none (tokens in memory + refresh via Cognito; after a reload the Cognito session cookie signs in again)
 
 **Testing**: Vitest + Testing Library; Playwright e2e (desktop 1440, mobile 390) against chat-api with MockProvider; axe accessibility checks
 
@@ -40,7 +40,7 @@ invalidation on deploy.
 ```text
 web/
 ├── src/
-│   ├── theme/tokens.ts           # colors, radii, glass-input style, Manrope
+│   ├── theme.css                 # colors, glass-input style, Manrope, mascot animation
 │   ├── auth/                     # oidc-client-ts setup
 │   ├── api/{client.ts, sse.ts}   # fetch wrapper, SSE parser with heartbeat handling
 │   ├── i18n/{uz,ru,en}.json

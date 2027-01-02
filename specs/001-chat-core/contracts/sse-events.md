@@ -28,5 +28,9 @@ connection, the reply stops too; what was written is saved as `interrupted`. Err
 Errors before the stream starts are plain JSON `{code, message}`: 401, 404, 409, 422, 429. A 429 is `rate_limited`
 (with `Retry-After`) or `budget_exceeded` (this conversation is full: offer a new one).
 
+To repeat a question after a lost connection or a failed reply, send it again with the same `id`: it is saved once. Of
+several replies to one question only the last counts. A 409 right after a lost connection means that the server has not
+noticed it yet: wait a second and repeat.
+
 The title and the summary of a new conversation appear 1-3 s after the first `done`. There is no event for them: load
 `GET /conversations` again.

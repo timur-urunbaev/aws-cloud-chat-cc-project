@@ -1,0 +1,225 @@
+@import "tailwindcss";
+@import "@fontsource-variable/manrope";
+
+/* Design tokens from the mockups (specs/004-web-ui/spec.md). Dark only. */
+@theme {
+  --color-*: initial;
+  --color-ground: #1f1e1d;
+  --color-surface: #262624;
+  --color-raised: #30302e;
+  --color-box: #3a3936;
+  --color-line: #45443f;
+  --color-active: #5a5852;
+  --color-ink: #f5f4ef;
+  --color-soft: #d6d4cc;
+  --color-muted: #b0aea5;
+  /* Violet: only the mascot, markers of replies, the send button, toggles and the headline. */
+  --color-violet: #7b5cff;
+  --color-violet-soft: #b9a6ff;
+  --color-danger: #ff8a7f;
+  --color-black: #000;
+  --color-transparent: transparent;
+  --font-sans: "Manrope Variable", system-ui, sans-serif;
+  --breakpoint-*: initial;
+  --breakpoint-md: 768px;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    background: var(--color-ground);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-violet-soft);
+    outline-offset: 2px;
+  }
+  dialog {
+    margin: auto;
+    color: inherit;
+  }
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.6);
+  }
+}
+
+/* Glass is only for input fields. */
+@utility glass {
+  background:
+    radial-gradient(130% 100% at 100% 100%, rgb(123 92 255 / 0.3), rgb(123 92 255 / 0) 62%),
+    rgb(255 255 255 / 0.05);
+  backdrop-filter: blur(22px) saturate(150%);
+  border: 1px solid rgb(255 255 255 / 0.13);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    inset 0 0 28px rgb(123 92 255 / 0.14);
+  &:focus-within {
+    border-color: rgb(255 255 255 / 0.32);
+  }
+  :is(input, textarea):focus-visible {
+    outline: none;
+  }
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* The mascot at work: the eyes look left and right while the body rolls. */
+@keyframes mascot-look {
+  0%,
+  12%,
+  82%,
+  100% {
+    transform: translateX(0);
+  }
+  22%,
+  42% {
+    transform: translateX(-6px);
+  }
+  52%,
+  72% {
+    transform: translateX(2px);
+  }
+}
+@keyframes mascot-roll {
+  0%,
+  12%,
+  86%,
+  100% {
+    transform: none;
+  }
+  17% {
+    transform: translateX(-4px) rotate(-16deg) scale(1.1, 0.9);
+  }
+  23%,
+  42% {
+    transform: translateX(-3px) rotate(-11deg);
+  }
+  47% {
+    transform: translateX(4px) rotate(16deg) scale(1.1, 0.9);
+  }
+  53%,
+  72% {
+    transform: translateX(3px) rotate(11deg);
+  }
+  78% {
+    transform: translateX(-1px) rotate(-3deg) scale(1.05, 0.95);
+  }
+}
+@keyframes mascot-breathe {
+  50% {
+    transform: scale(1.035);
+  }
+}
+@keyframes mascot-blink {
+  0%,
+  44%,
+  50%,
+  100% {
+    transform: scaleY(1);
+  }
+  47% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes status-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+.mascot {
+  flex-shrink: 0;
+  overflow: visible;
+  transform-origin: 50% 60%;
+}
+.mascot-eyes {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mascot[data-state="busy"] {
+    animation: mascot-roll 2.4s cubic-bezier(0.3, 1.4, 0.5, 1) infinite;
+  }
+  .mascot[data-state="busy"] .mascot-pupils {
+    animation: mascot-look 2.4s ease-in-out infinite;
+  }
+  .mascot[data-state="alive"] {
+    animation: mascot-breathe 3.2s ease-in-out infinite;
+  }
+  .mascot[data-state="alive"] .mascot-eyes {
+    animation: mascot-blink 4s ease-in-out infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .status-text {
+    animation: status-pulse 2.4s ease-in-out infinite;
+  }
+}
+
+/* Replies of the model, which are Markdown. */
+.prose {
+  overflow-wrap: anywhere;
+  > * + * {
+    margin-top: 0.75em;
+  }
+  ul,
+  ol {
+    padding-left: 1.4em;
+  }
+  ul {
+    list-style: disc;
+  }
+  ol {
+    list-style: decimal;
+  }
+  li + li {
+    margin-top: 0.25em;
+  }
+  :is(h1, h2, h3, h4) {
+    font-weight: 700;
+  }
+  a {
+    text-decoration: underline;
+  }
+  code {
+    background: var(--color-raised);
+    border-radius: 4px;
+    padding: 0.1em 0.3em;
+    font-size: 0.9em;
+  }
+  pre {
+    background: var(--color-raised);
+    border-radius: 10px;
+    padding: 12px;
+    overflow-x: auto;
+  }
+  pre code {
+    padding: 0;
+  }
+  blockquote {
+    border-left: 3px solid var(--color-line);
+    padding-left: 12px;
+    color: var(--color-soft);
+  }
+  .table-box {
+    overflow-x: auto;
+  }
+  :is(th, td) {
+    border-bottom: 1px solid var(--color-line);
+    padding: 6px 12px 6px 0;
+    text-align: left;
+    overflow-wrap: normal;
+  }
+}
