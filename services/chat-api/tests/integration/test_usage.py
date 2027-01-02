@@ -4,9 +4,9 @@ from typing import Any
 
 import httpx
 import pytest
+from api_common.models import LLMCall, Message
 from sqlalchemy import update
 
-from app.db.models import LLMCall, Message
 from app.llm.mock import MockProvider
 from tests.conftest import bearer
 from tests.sse import messages, new_conversation, send

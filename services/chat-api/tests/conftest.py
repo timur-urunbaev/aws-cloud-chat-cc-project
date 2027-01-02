@@ -11,11 +11,11 @@ from typing import Any
 import httpx
 import pytest
 import uvicorn
+from api_common.dev_token import dev_token
 from testcontainers.community.postgres import PostgresContainer
 from testcontainers.core.container import DockerContainer
 from testcontainers.core.wait_strategies import LogMessageWaitStrategy
 
-from app.auth.dev_token import dev_token
 from app.config import get_settings
 from app.llm.mock import MockProvider
 

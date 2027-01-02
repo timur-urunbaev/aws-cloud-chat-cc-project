@@ -49,6 +49,29 @@ beforeEach(() => {
 });
 
 describe("a reply", () => {
+  test("shows the calls of services, also after it is saved", async () => {
+    const { response, say } = reply();
+    vi.mocked(request).mockResolvedValue(response);
+    send(chat, "taxi?");
+    say("delta", { text: "Let me check." });
+    for (const id of ["a", "b"])
+      say("tool_call", { tool_call_id: id, service: "yandex-go", tool: "estimate_fare" });
+    say("tool_result", { tool_call_id: "a", ok: true });
+    const states = () => getLive(chat)?.tools.map((row) => row.state);
+    await vi.waitFor(() => expect(states()).toEqual(["done", "running"]));
+    say("tool_result", { tool_call_id: "b", ok: false });
+    say("delta", { text: "16 000" });
+    say("done", { message_id: "r1", status: "complete" });
+    await vi.waitFor(() => expect(getLive(chat)).toBeNull());
+    const turn = toTurns(saved(), null)[1]!;
+    expect(turn.text).toBe("Let me check.\n\n16 000");
+    const row = { service: "yandex-go", tool: "estimate_fare" };
+    expect(turn.tools).toEqual([
+      { id: "a", ...row, state: "done" },
+      { id: "b", ...row, state: "failed" },
+    ]);
+  });
+
   test("goes from busy to writing to saved", async () => {
     const { response, say, end } = reply();
     vi.mocked(request).mockResolvedValue(response);
@@ -170,4 +193,20 @@ test("of several replies to one question only the last is shown", () => {
     message("5", "user", "b"),
   ];
   expect(toTurns(messages, null).map((turn) => turn.id)).toEqual(["1", "3", "5"]);
+});
+
+test("calls of a loaded reply", () => {
+  const content = [
+    { type: "text", text: "Let me check." },
+    { type: "tool_use", id: "c1", name: "yandex-go__estimate_fare" },
+    { type: "tool_use", id: "c2", name: "yandex-go__transit_route" },
+    { type: "tool_result", tool_use_id: "c1", is_error: false },
+    { type: "text", text: "16 000" },
+  ];
+  const [turn] = toTurns([{ ...message("1", "assistant", ""), content }], null);
+  expect(turn?.text).toBe("Let me check.\n\n16 000");
+  expect(turn?.tools.map((row) => [row.tool, row.state])).toEqual([
+    ["estimate_fare", "done"],
+    ["transit_route", "failed"], // stopped before the result
+  ]);
 });

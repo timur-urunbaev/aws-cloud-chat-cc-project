@@ -1,11 +1,11 @@
-"""Prints a token for AUTH_MODE=dev: python -m app.auth.dev_token alice [--admin]"""
+"""Prints a token for AUTH_MODE=dev: python -m api_common.dev_token alice [--admin]"""
 
 import sys
 import time
 
 import jwt
 
-from app.auth.jwt import ADMIN_GROUP, DEV_KEY
+from api_common.auth import ADMIN_GROUP, DEV_KEY
 
 
 def dev_token(name: str, *, admin: bool = False, ttl: int = 24 * 3600) -> str:

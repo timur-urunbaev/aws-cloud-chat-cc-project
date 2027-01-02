@@ -4,25 +4,28 @@ import asyncio
 import contextlib
 import time
 import uuid
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Literal
 
 import structlog
+from api_common.error_texts import error_text
+from api_common.mcp import MCPClient
+from api_common.metrics import emit
+from api_common.models import Conversation, Message
 from sqlalchemy import func, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.billing.pricing import price_usage
 from app.billing.report import report_usage
-from app.db.models import Conversation, Message
-from app.i18n.errors import error_text
 from app.limits.streams import StreamLocks
 from app.llm.base import ChatRequest, LLMError, LLMProvider
 from app.orchestrator.loop import Event, Turn, run
 from app.orchestrator.title import Titles, build_title_request
-from app.telemetry.metrics import emit
+from app.tools.catalog import Tool
+from app.tools.executor import ToolRunner
 
 log = structlog.get_logger()
 
@@ -35,7 +38,9 @@ class ReplyContext:
     message_id: uuid.UUID
     conversation_id: uuid.UUID
     request_id: str
+    user_id: uuid.UUID
     request: ChatRequest
+    tools: Sequence[Tool]
     show_usage: bool
     question: str
     needs_title: bool
@@ -52,6 +57,7 @@ class Reply:
         locks: StreamLocks,
         titles: Titles,
         *,
+        mcp: MCPClient,
         is_disconnected: Callable[[], Awaitable[bool]],
     ) -> None:
         self.context = context
@@ -62,6 +68,9 @@ class Reply:
         self.is_disconnected = is_disconnected
         self.turn = Turn()
         self.events: asyncio.Queue[Event | None] = asyncio.Queue()
+        self.tools = ToolRunner(
+            context.tools, mcp, self.events.put_nowait, user_id=context.user_id, message_id=context.message_id
+        )
         self.started_at = datetime.now(UTC)
         start = {
             "message_id": str(context.message_id),
@@ -77,7 +86,7 @@ class Reply:
         self.writing.cancel()
 
     async def write(self) -> None:
-        async for event in run(self.provider, self.context.request, self.turn):
+        async for event in run(self.provider, self.context.request, self.turn, self.tools.run):
             self.events.put_nowait(event)
 
     async def watch(self) -> None:
@@ -155,6 +164,8 @@ class Reply:
                     **usage.reported(),
                 )
             )
+            await session.flush()  # the calls refer to the message
+            session.add_all(self.tools.calls)
             tokens = usage.tokens_in + usage.tokens_out + usage.tokens_cached
             await session.execute(
                 update(Conversation)

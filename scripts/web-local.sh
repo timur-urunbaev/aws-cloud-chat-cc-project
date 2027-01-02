@@ -14,7 +14,8 @@ if [ "${1:-}" = "--claude" ]; then
   LLM_PROVIDER=anthropic
 fi
 
-docker compose run --rm --build -T chat-api alembic upgrade head
+docker compose build --quiet
+docker compose run --rm -T chat-api alembic upgrade head
 docker compose up -d --wait chat-api
 cd web
 [ -d node_modules ] || npm ci

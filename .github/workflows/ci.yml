@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        service: [chat-api]
+        service: [api-common, chat-api, registry-api, mcp-common, mcp-taxi]
     name: ${{ matrix.service }}
     runs-on: ubuntu-24.04-arm # like the tasks in AWS
     timeout-minutes: 15
@@ -50,7 +50,9 @@ jobs:
       - name: Tests
         run: uv run pytest
 
+      # The shared packages have no image.
       - name: Image
+        if: hashFiles(format('services/{0}/Dockerfile', matrix.service)) != ''
         run: docker build --file Dockerfile --tag ${{ matrix.service }} ../..
 
   web:
@@ -82,7 +84,8 @@ jobs:
 
       - name: Start chat-api with the mock model
         run: |
-          docker compose run --rm --build -T chat-api alembic upgrade head
+          docker compose build --quiet
+          docker compose run --rm -T chat-api alembic upgrade head
           docker compose up -d --wait chat-api
 
       - name: Browser tests

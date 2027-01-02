@@ -14,10 +14,19 @@ export interface Conversation {
   summary: string | null;
   updated_at: string;
 }
+/** A piece of a message: text, a call of a tool or its result. */
+export interface Block {
+  type: string;
+  text?: string;
+  id?: string;
+  name?: string;
+  tool_use_id?: string;
+  is_error?: boolean;
+}
 export interface Message {
   id: string;
   role: "user" | "assistant" | "tool";
-  content: { type: string; text?: string }[];
+  content: Block[];
   status: "complete" | "interrupted" | "failed";
   created_at: string;
 }

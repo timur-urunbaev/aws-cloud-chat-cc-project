@@ -9,9 +9,9 @@ from typing import Any
 
 import httpx
 import pytest
+from api_common.models import Conversation, Message
 from sqlalchemy import select, text
 
-from app.db.models import Conversation, Message
 from app.limits.ratelimit import RateLimiter
 from app.llm.base import ChatRequest, StreamChunk
 from app.llm.mock import MockProvider

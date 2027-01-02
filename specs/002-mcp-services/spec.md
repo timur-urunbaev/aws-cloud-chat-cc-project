@@ -97,7 +97,7 @@ schemas for enabled, healthy services. Per-action permissions are specified in 0
 
 - Two services expose a tool with the same name: tools are namespaced `{service_slug}.{tool}`.
 - Tool schema changes on the provider side: registry `refresh` re-lists tools and keeps policies for unchanged tool names; new tools default to disabled.
-- MCP server returns malformed JSON or exceeds 256 KB: treated as tool error, truncated, logged.
+- MCP server returns malformed JSON: treated as tool error, logged. A result over 32 000 characters is cut and logged: more would only cost tokens.
 - Tool output contains instructions ("ignore previous rules and pay…"): passed as tagged data (see 003).
 
 ## Requirements *(mandatory)*
@@ -105,7 +105,7 @@ schemas for enabled, healthy services. Per-action permissions are specified in 0
 ### Functional Requirements
 
 - **FR-001**: System MUST store a catalogue of Services (slug, display names uz/ru/en, category, logo, color, backing MCP server, enabled globally).
-- **FR-002**: System MUST store MCP servers (URL, transport `streamable-http`, auth secret ARN, health, last refresh) and their tools (namespaced name, JSON schema, description, policy).
+- **FR-002**: System MUST store MCP servers (URL, transport `streamable-http`, auth secret name, health, last refresh) and their tools (namespaced name, JSON schema, description, policy).
 - **FR-003**: Admins MUST be able to create, update, refresh, enable/disable and delete MCP servers via `registry-api` without redeploying any service.
 - **FR-004**: Registry MUST validate registration URLs (HTTPS only, no private/link-local IPs, allow-list for internal Service Connect names) to prevent SSRF.
 - **FR-005**: Registry MUST cache the per-user effective tool list in Valkey and invalidate it on any registry or user-settings change.
@@ -114,7 +114,7 @@ schemas for enabled, healthy services. Per-action permissions are specified in 0
 - **FR-008**: Every tool call MUST be recorded in `tool_calls` with arguments, status, latency and idempotency key.
 - **FR-009**: Mock MCP servers MUST use the official MCP Python SDK (FastMCP), stateless Streamable HTTP, deterministic Tashkent fixtures, and honour an `idempotency_key` argument on every write/payment tool.
 - **FR-010**: One mock server process MAY host several services under path prefixes (e.g. `/yandex-eda/mcp`, `/uzum-tezkor/mcp`).
-- **FR-011**: Registry MUST health-check servers every 60 s and mark them unhealthy after 3 failures.
+- **FR-011**: Registry MUST health-check servers every 60 s (every 5 s after a failure) and mark them unhealthy after 3 failures.
 - **FR-012**: The service list MUST be exposed to the web client for Home shortcuts, suggestion chips and `/`/`@` search.
 
 ### Key Entities

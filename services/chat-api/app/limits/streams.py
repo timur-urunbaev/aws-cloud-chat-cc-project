@@ -3,10 +3,9 @@
 import uuid
 
 import structlog
+from api_common.errors import ApiError
+from api_common.valkey import Valkey
 from redis.exceptions import RedisError
-
-from app.errors import ApiError
-from app.limits.ratelimit import Valkey
 
 log = structlog.get_logger()
 

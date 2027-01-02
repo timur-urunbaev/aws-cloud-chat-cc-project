@@ -1,13 +1,12 @@
-"""Runs the migrations with the settings of the service."""
+"""Runs the migrations with the settings of the service that starts them."""
 
 import asyncio
 
 from alembic import context
+from api_common.config import ApiSettings
+from api_common.db import create_engine
+from api_common.models import Base
 from sqlalchemy import Connection, text
-
-from app.config import get_settings
-from app.db.models import Base
-from app.db.session import create_engine
 
 
 def migrate(connection: Connection) -> None:
@@ -19,7 +18,7 @@ def migrate(connection: Connection) -> None:
 
 
 async def main() -> None:
-    engine = create_engine(get_settings())
+    engine = create_engine(ApiSettings())
     async with engine.connect() as connection:
         await connection.run_sync(migrate)
         await connection.commit()

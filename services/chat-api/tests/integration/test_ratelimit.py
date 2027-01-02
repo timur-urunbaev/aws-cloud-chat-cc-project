@@ -1,10 +1,11 @@
 import pytest
+from api_common.errors import ApiError
+from api_common.models import uuid7
+from api_common.valkey import create_valkey
 from redis.asyncio import Redis
 
 from app.config import get_settings
-from app.db.models import uuid7
-from app.errors import ApiError
-from app.limits.ratelimit import RateLimiter, create_valkey
+from app.limits.ratelimit import RateLimiter
 
 
 async def test_limit_is_per_user(servers: None, monkeypatch: pytest.MonkeyPatch) -> None:

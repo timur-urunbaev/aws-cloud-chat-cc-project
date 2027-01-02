@@ -4,10 +4,10 @@ from collections.abc import Sequence
 from decimal import Decimal
 
 import structlog
+from api_common.models import ProviderPrice
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models import ProviderPrice
 from app.llm.base import Usage
 
 log = structlog.get_logger()

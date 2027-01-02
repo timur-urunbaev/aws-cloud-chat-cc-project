@@ -1,0 +1,42 @@
+{
+  "lines": [
+    {"name": "Chilonzor", "stations": [
+      {"name": "Olmazor", "lat": 41.2563, "lon": 69.1958},
+      {"name": "Chilonzor", "lat": 41.2727, "lon": 69.2042},
+      {"name": "Mirzo Ulug'bek", "lat": 41.2822, "lon": 69.2133},
+      {"name": "Novza", "lat": 41.2921, "lon": 69.2236},
+      {"name": "Milliy bog'", "lat": 41.3047, "lon": 69.2354},
+      {"name": "Xalqlar do'stligi", "lat": 41.3113, "lon": 69.2425},
+      {"name": "Paxtakor", "lat": 41.3164, "lon": 69.2544},
+      {"name": "Mustaqillik maydoni", "lat": 41.3127, "lon": 69.2702},
+      {"name": "Amir Temur xiyoboni", "lat": 41.3119, "lon": 69.281},
+      {"name": "Hamid Olimjon", "lat": 41.318, "lon": 69.2958},
+      {"name": "Pushkin", "lat": 41.3225, "lon": 69.3125},
+      {"name": "Buyuk ipak yo'li", "lat": 41.3266, "lon": 69.3287}
+    ]},
+    {"name": "O'zbekiston", "stations": [
+      {"name": "Beruniy", "lat": 41.3448, "lon": 69.206},
+      {"name": "Tinchlik", "lat": 41.3321, "lon": 69.219},
+      {"name": "Chorsu", "lat": 41.3255, "lon": 69.2352},
+      {"name": "G'afur G'ulom", "lat": 41.3261, "lon": 69.246},
+      {"name": "Alisher Navoiy", "lat": 41.3196, "lon": 69.2537},
+      {"name": "O'zbekiston", "lat": 41.3115, "lon": 69.256},
+      {"name": "Kosmonavtlar", "lat": 41.305, "lon": 69.2656},
+      {"name": "Oybek", "lat": 41.2976, "lon": 69.2747},
+      {"name": "Toshkent", "lat": 41.2921, "lon": 69.2869},
+      {"name": "Mashinasozlar", "lat": 41.2992, "lon": 69.309},
+      {"name": "Do'stlik", "lat": 41.2941, "lon": 69.3226}
+    ]},
+    {"name": "Yunusobod", "stations": [
+      {"name": "Turkiston", "lat": 41.3803, "lon": 69.292},
+      {"name": "Yunusobod", "lat": 41.368, "lon": 69.2907},
+      {"name": "Shahriston", "lat": 41.3535, "lon": 69.2884},
+      {"name": "Bodomzor", "lat": 41.338, "lon": 69.285},
+      {"name": "Minor", "lat": 41.3276, "lon": 69.283},
+      {"name": "Abdulla Qodiriy", "lat": 41.319, "lon": 69.2812},
+      {"name": "Yunus Rajabiy", "lat": 41.3125, "lon": 69.2817},
+      {"name": "Ming O'rik", "lat": 41.299, "lon": 69.2752}
+    ]}
+  ],
+  "transfers": [["Paxtakor", "Alisher Navoiy"], ["Amir Temur xiyoboni", "Yunus Rajabiy"], ["Oybek", "Ming O'rik"]]
+}

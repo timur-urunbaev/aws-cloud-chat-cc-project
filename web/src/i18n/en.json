@@ -52,5 +52,11 @@
   "account": "Account",
   "signOut": "Sign out",
   "name": "Your name",
-  "nameHint": "How the site greets you"
+  "nameHint": "How the site greets you",
+  "usedServices": "Services used",
+  "toolFailed": "no answer",
+  "tool_estimate_fare": "ride price",
+  "tool_ride_status": "ride status",
+  "tool_scooters_nearby": "scooters nearby",
+  "tool_transit_route": "metro route"
 }

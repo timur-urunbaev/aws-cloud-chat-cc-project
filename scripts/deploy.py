@@ -60,7 +60,7 @@ def aws(*args: str) -> dict:
 
 def sources(name: str) -> list[str]:
     """Paths an image is built from."""
-    shared = ["services/mcp-common", "fixtures"] if name in MCP else []
+    shared = ["services/mcp-common", "fixtures"] if name in MCP else ["services/api-common"]
     return [f"services/{name}", *shared, ".dockerignore"]
 
 

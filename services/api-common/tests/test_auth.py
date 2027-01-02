@@ -7,8 +7,8 @@ import jwt
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 
-from app.auth.jwt import CognitoVerifier, DevVerifier, InvalidTokenError
-from app.errors import ApiError
+from api_common.auth import CognitoVerifier, DevVerifier, InvalidTokenError
+from api_common.errors import ApiError
 
 ISSUER = "https://cognito-idp.ap-south-1.amazonaws.com/ap-south-1_Test"
 KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)

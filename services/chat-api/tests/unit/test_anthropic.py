@@ -4,7 +4,7 @@ from typing import Any
 import pytest
 
 from app.config import Settings
-from app.llm.anthropic import to_claude
+from app.llm.anthropic import to_claude, without_calls
 from app.llm.base import ChatMessage, ChatRequest, LLMError, StreamChunk, ToolUse, Usage
 from app.orchestrator.loop import Turn, run
 from tests.fake_anthropic import FakeAnthropic, end, start, text, thinking, tool_use
@@ -168,6 +168,24 @@ def test_history() -> None:
         {"role": "user", "content": [RESULT]},
         {"role": "assistant", "content": [words("25 000")]},
         {"role": "user", "content": [words("three"), words("four")]},
+    ]
+
+
+def test_history_without_tools() -> None:
+    history = [
+        ChatMessage("user", [words("one")]),
+        ChatMessage("assistant", [words("Looking."), call("t1"), RESULT, words("25 000")]),
+        ChatMessage("user", [words("two")]),
+        # A step that is not finished: the thinking belongs to the call and goes with it.
+        ChatMessage("assistant", [{"type": "thinking", "thinking": "", "signature": "s"}, call("t2")]),
+        ChatMessage("tool", [RESULT]),
+    ]
+    assert to_claude(without_calls(history)) == [
+        {"role": "user", "content": [words("one")]},
+        {"role": "assistant", "content": [words("Looking.")]},
+        {"role": "user", "content": [words(RESULT["content"])]},
+        {"role": "assistant", "content": [words("25 000")]},
+        {"role": "user", "content": [words("two"), words(RESULT["content"])]},
     ]
 
 

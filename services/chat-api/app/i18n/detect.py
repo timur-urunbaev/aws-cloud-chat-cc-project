@@ -2,7 +2,7 @@
 
 import re
 
-from app.llm.base import Language
+from api_common.models import Language
 
 
 def words(text: str) -> frozenset[str]:

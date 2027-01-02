@@ -5,13 +5,13 @@ from fastapi import Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from app.i18n.errors import error_text
+from api_common.error_texts import error_text
 
 log = structlog.get_logger()
 
 
 class ApiError(Exception):
-    """`code` is a key of app/i18n/errors.py."""
+    """`code` is a key of error_texts.py."""
 
     def __init__(
         self, status: int, code: str, language: str = "en", headers: dict[str, str] | None = None

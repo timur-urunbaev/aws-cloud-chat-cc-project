@@ -1,17 +1,19 @@
-"""Tables of specs/001-chat-core/data-model.md."""
+"""Tables of specs/001-chat-core/data-model.md and specs/002-mcp-services/data-model.md."""
 
 import os
 import time
 import uuid
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Any
+from typing import Any, Literal
 
-from sqlalchemy import CheckConstraint, ForeignKey, Index, Numeric, String, func, text
+from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, Index, Numeric, String, func, text
 from sqlalchemy.dialects.postgresql import JSONB, TIMESTAMP
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
-from app.llm.base import Language
+type Language = Literal["uz", "ru", "en"]
+type Health = Literal["unknown", "healthy", "unhealthy"]
+type Policy = Literal["read", "write", "payment"]
 
 
 def uuid7() -> uuid.UUID:
@@ -26,6 +28,7 @@ class Base(DeclarativeBase):
     type_annotation_map = {  # noqa: RUF012 - read by SQLAlchemy
         datetime: TIMESTAMP(timezone=True),
         list[dict[str, Any]]: JSONB,
+        dict[str, Any]: JSONB,
     }
 
 
@@ -112,3 +115,95 @@ class ProviderPrice(Base):
     usd_per_mtok_in: Mapped[Decimal] = mapped_column(Numeric(10, 4))
     usd_per_mtok_out: Mapped[Decimal] = mapped_column(Numeric(10, 4))
     usd_per_mtok_cached: Mapped[Decimal] = mapped_column(Numeric(10, 4))
+
+
+class MCPServer(Base):
+    __tablename__ = "mcp_servers"
+    __table_args__ = (
+        CheckConstraint("transport IN ('streamable-http')", name="mcp_servers_transport_check"),
+        CheckConstraint("health IN ('unknown', 'healthy', 'unhealthy')", name="mcp_servers_health_check"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid7)
+    name: Mapped[str] = mapped_column(unique=True)
+    url: Mapped[str]
+    transport: Mapped[str] = mapped_column(server_default="streamable-http")
+    auth_secret: Mapped[str | None]
+    health: Mapped[Health] = mapped_column(String, server_default="unknown")
+    consecutive_failures: Mapped[int] = mapped_column(server_default="0")
+    last_refreshed_at: Mapped[datetime | None]
+    last_checked_at: Mapped[datetime | None]
+    created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+
+
+class Service(Base):
+    __tablename__ = "services"
+
+    slug: Mapped[str] = mapped_column(primary_key=True)
+    name_uz: Mapped[str]
+    name_ru: Mapped[str]
+    name_en: Mapped[str]
+    category: Mapped[str]
+    logo_url: Mapped[str | None]
+    accent_color: Mapped[str | None]
+    mcp_server_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("mcp_servers.id", ondelete="CASCADE"))
+    enabled: Mapped[bool] = mapped_column(server_default=text("false"))
+    sort_order: Mapped[int] = mapped_column(server_default="100")
+
+
+class MCPTool(Base):
+    __tablename__ = "mcp_tools"
+    __table_args__ = (
+        CheckConstraint("policy IN ('read', 'write', 'payment')", name="mcp_tools_policy_check"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid7)
+    server_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("mcp_servers.id", ondelete="CASCADE"))
+    service_slug: Mapped[str] = mapped_column(ForeignKey("services.slug", ondelete="CASCADE"))
+    name: Mapped[str] = mapped_column(unique=True)
+    description: Mapped[str] = mapped_column(server_default="")
+    # NULL while the server does not offer the tool.
+    input_schema: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
+    annotations: Mapped[dict[str, Any]] = mapped_column(server_default=text("'{}'"))
+    policy: Mapped[Policy] = mapped_column(String)
+    max_amount_uzs: Mapped[int | None] = mapped_column(BigInteger)
+    enabled: Mapped[bool] = mapped_column(server_default=text("false"))
+
+
+class UserServiceSetting(Base):
+    __tablename__ = "user_service_settings"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    service_slug: Mapped[str] = mapped_column(
+        ForeignKey("services.slug", ondelete="CASCADE"), primary_key=True
+    )
+    enabled: Mapped[bool] = mapped_column(server_default=text("true"))
+    permissions: Mapped[dict[str, Any]] = mapped_column(server_default=text("'{}'"))
+
+
+class ToolCall(Base):
+    __tablename__ = "tool_calls"
+    __table_args__ = (
+        CheckConstraint("policy IN ('read', 'write', 'payment')", name="tool_calls_policy_check"),
+        CheckConstraint(
+            "status IN ('pending_confirmation', 'confirmed', 'executed', 'rejected', 'expired', 'failed', "
+            "'blocked')",
+            name="tool_calls_status_check",
+        ),
+        Index("tool_calls_message_idx", "message_id"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid7)
+    message_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("messages.id", ondelete="CASCADE"))
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    tool_name: Mapped[str]
+    policy: Mapped[Policy] = mapped_column(String)
+    args: Mapped[dict[str, Any]]
+    args_hash: Mapped[str]
+    status: Mapped[str]
+    idempotency_key: Mapped[str] = mapped_column(unique=True)
+    result_summary: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
+    latency_ms: Mapped[int | None]
+    error: Mapped[str | None]
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())

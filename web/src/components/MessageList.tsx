@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { isRunning, type Live, type Turn } from "../state/chatStore";
 import { Markdown } from "./Markdown";
 import { Mascot } from "./Mascot";
+import { ToolRows } from "./ToolRows";
 
 interface Props {
   turns: Turn[];
@@ -59,7 +60,7 @@ export function MessageList({ turns, live, onRetry, onNewChat }: Props) {
     if (box.current && atBottom.current) box.current.scrollTop = box.current.scrollHeight;
   }, [turns, live]);
 
-  const busy = isRunning(live) && !live.reply;
+  const busy = isRunning(live) && !(live.reply && live.state === "writing");
   return (
     <div
       ref={box}
@@ -78,6 +79,7 @@ export function MessageList({ turns, live, onRetry, onNewChat }: Props) {
           ) : (
             <div key={turn.id} className="flex flex-col gap-2">
               <Mascot size={24} />
+              <ToolRows rows={turn.tools} />
               {turn.text && turn.status !== "failed" && <Markdown text={turn.text} />}
               {turn.status === "interrupted" && <p className="text-xs text-muted">{t("stopped")}</p>}
             </div>
@@ -94,6 +96,7 @@ export function MessageList({ turns, live, onRetry, onNewChat }: Props) {
                 <Mascot size={24} state={busy ? "busy" : "idle"} />
                 {busy && <span className="status-text">{t(live.state)}</span>}
               </div>
+              <ToolRows rows={live.tools} />
               {live.reply && <Markdown text={live.reply} />}
               {live.error && (
                 <Problem

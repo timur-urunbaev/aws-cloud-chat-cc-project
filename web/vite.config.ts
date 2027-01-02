@@ -4,7 +4,7 @@ import react from "@vitejs/plugin-react";
 import type { Connect, Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 
-// The same as DEV_KEY in services/chat-api/app/auth/jwt.py, which accepts it only with AUTH_MODE=dev.
+// The same as DEV_KEY in services/api-common/api_common/auth.py, which accepts it only with AUTH_MODE=dev.
 const DEV_KEY = "local-development-only-not-a-secret";
 
 function devToken(name: string): string {
@@ -32,7 +32,10 @@ const local = {
   host: "localhost",
   port: 5173, // a sign-in address allowed in Cognito
   strictPort: true,
-  proxy: { "/api": process.env.XOP_API ?? "http://127.0.0.1:8000" },
+  proxy: {
+    "/api/registry": process.env.XOP_REGISTRY_API ?? "http://127.0.0.1:8001",
+    "/api": process.env.XOP_API ?? "http://127.0.0.1:8000",
+  },
 };
 
 export default defineConfig({

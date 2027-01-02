@@ -21,6 +21,11 @@ ERRORS: dict[str, dict[str, str]] = {
         "ru": "Диалог не найден.",
         "en": "Conversation not found.",
     },
+    "service_not_found": {
+        "uz": "Xizmat topilmadi.",
+        "ru": "Сервис не найден.",
+        "en": "Service not found.",
+    },
     "already_streaming": {
         "uz": "Oldingi javob hali tugamadi.",
         "ru": "Предыдущий ответ ещё не закончен.",

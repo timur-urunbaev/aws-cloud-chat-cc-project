@@ -44,23 +44,27 @@ eight branded services from deterministic Tashkent fixtures.
 ## Project Structure
 
 ```text
+services/api-common/    # both APIs: config, auth, DB models, errors, logs, metrics, Valkey,
+                        # mcp.py (Streamable HTTP client, 5 s timeout, auth header)
 services/registry-api/
-├── app/{main.py, api/services.py, api/servers.py, api/tools.py,
+├── app/{main.py, services.py (catalogue, user settings, effective tools),
 │        discovery.py (tools/list + schema validation),
-│        ssrf.py, health.py (background task), cache.py, db/models.py}
-└── tests/
+│        health.py (background task), cache.py}   # later: ssrf.py, servers.py, tools.py
+└── tests/                                        # the migrations are those of chat-api
 services/chat-api/app/tools/
-├── catalog.py      # effective tool list from Valkey / registry-api
-├── mcp_client.py   # Streamable HTTP client, timeouts, auth header
-├── adapter.py      # MCP schema → Anthropic/OpenAI tool format, namespacing
+├── catalog.py      # effective tool list from registry-api, names for the model
 └── executor.py     # parallel read execution, hands write/payment to 003
+services/mcp-common/    # app factory, token check, fixtures loader, deterministic ids
 services/mcp-taxi/      # yandex-go
 services/mcp-food/      # yandex-eda, uzum-tezkor (path prefixes)
 services/mcp-billing/   # uzum-bank, ucell
 services/mcp-commerce/  # yandex-lavka, yandex-dostavka, uzum-market (P3)
-services/mcp-common/    # shared FastMCP helpers, fixtures loader, idempotency store (in-memory per task + key echo)
-fixtures/tashkent/      # districts, restaurants, menus, providers, products (JSON)
+fixtures/tashkent/      # places, metro; later restaurants, menus, providers, products (JSON)
 ```
+
+Without `registry-api` the chat goes on without tools. A request without tools holds no calls of
+earlier turns: their results are sent as text. Otherwise Claude (Haiku 5.5) answered such a
+question with nothing at all.
 
 **Structure Decision**: One container image per mock server; services inside a server are mounted under path prefixes so the registry treats each service as its own MCP endpoint.
 

@@ -7,6 +7,10 @@ from collections.abc import AsyncIterator
 from datetime import UTC, datetime
 from typing import Annotated, Any
 
+from api_common.auth import CurrentUser
+from api_common.db import Session
+from api_common.errors import ApiError
+from api_common.models import Message, User, uuid7
 from fastapi import APIRouter, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field, StringConstraints
@@ -16,10 +20,6 @@ from structlog.contextvars import bind_contextvars
 
 from app.api.conversations import own_conversation
 from app.api.text import WithoutNul
-from app.auth.jwt import CurrentUser
-from app.db.models import Message, User, uuid7
-from app.db.session import Session
-from app.errors import ApiError
 from app.i18n.detect import detect_language
 from app.orchestrator.prompt import build_request, load_history
 from app.orchestrator.reply import Reply, ReplyContext
@@ -33,7 +33,7 @@ class SendMessage(BaseModel):
     # Chosen by the client, so that it can send the same message again after a lost connection.
     id: uuid.UUID | None = None
     text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4000), WithoutNul]
-    # Accepted now, used once there are tools (002).
+    # Accepted now, used with the search in the input field (004 T018).
     mentioned_services: Annotated[list[Slug], Field(max_length=8)] = []
 
 
@@ -87,6 +87,7 @@ async def send_message(
 
     language = detect_language(body.text, user.language)
     message_id = uuid7()
+    tools = await state.catalog.load(user.id)
     await state.stream_locks.acquire(conversation_id, message_id, user.language)
     try:
         if not await is_repeated(session, user, conversation_id, body):
@@ -104,7 +105,9 @@ async def send_message(
                 )
             )
             await session.flush()
-        llm_request = build_request(language, await load_history(session, conversation_id))
+        llm_request = build_request(
+            language, await load_history(session, conversation_id), [tool.definition() for tool in tools]
+        )
         # Also gives the connection back: a stream must not hold one for minutes.
         await session.commit()
     except BaseException:
@@ -115,7 +118,9 @@ async def send_message(
         message_id=message_id,
         conversation_id=conversation_id,
         request_id=request.state.request_id,
+        user_id=user.id,
         request=llm_request,
+        tools=tools,
         show_usage=user.role == "admin",
         question=body.text,
         needs_title=conversation.summary is None,
@@ -126,6 +131,7 @@ async def send_message(
         state.sessions,
         state.stream_locks,
         state.titles,
+        mcp=state.mcp,
         is_disconnected=request.is_disconnected,
     )
     state.replies.add(reply)

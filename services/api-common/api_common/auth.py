@@ -12,10 +12,10 @@ from fastapi import Depends, Request
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 
-from app.config import Settings
-from app.db.models import User, uuid7
-from app.db.session import Session
-from app.errors import ApiError
+from api_common.config import ApiSettings
+from api_common.db import Session
+from api_common.errors import ApiError
+from api_common.models import User, uuid7
 
 log = structlog.get_logger()
 
@@ -103,7 +103,7 @@ class CognitoVerifier:
         self.loaded_at = time.monotonic()
 
 
-def create_verifier(settings: Settings, http: httpx.AsyncClient) -> TokenVerifier:
+def create_verifier(settings: ApiSettings, http: httpx.AsyncClient) -> TokenVerifier:
     if settings.auth_mode == "dev":
         return DevVerifier()
     return CognitoVerifier(settings.cognito_issuer, settings.cognito_client_id, http)
