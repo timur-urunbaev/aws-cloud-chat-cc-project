@@ -15,11 +15,13 @@ from sqlalchemy import func, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.billing.pricing import price_usage
+from app.billing.report import report_usage
 from app.db.models import Conversation, Message
 from app.i18n.errors import error_text
 from app.limits.streams import StreamLocks
 from app.llm.base import ChatRequest, LLMError, LLMProvider
 from app.orchestrator.loop import Event, Turn, run
+from app.orchestrator.title import Titles, build_title_request
 from app.telemetry.metrics import emit
 
 log = structlog.get_logger()
@@ -35,6 +37,8 @@ class ReplyContext:
     request_id: str
     request: ChatRequest
     show_usage: bool
+    question: str
+    needs_title: bool
 
 
 class Reply:
@@ -46,12 +50,15 @@ class Reply:
         provider: LLMProvider,
         sessions: async_sessionmaker[AsyncSession],
         locks: StreamLocks,
+        titles: Titles,
+        *,
         is_disconnected: Callable[[], Awaitable[bool]],
     ) -> None:
         self.context = context
         self.provider = provider
         self.sessions = sessions
         self.locks = locks
+        self.titles = titles
         self.is_disconnected = is_disconnected
         self.turn = Turn()
         self.events: asyncio.Queue[Event | None] = asyncio.Queue()
@@ -113,6 +120,10 @@ class Reply:
                 await watching
             await self.locks.release(context.conversation_id, context.message_id)
             self.end(status, error)
+        if context.needs_title and status == "complete" and not error:
+            answer = "".join(block["text"] for block in self.turn.content if block["type"] == "text")
+            request = build_title_request(context.request.language, context.question, answer)
+            self.titles.start(self.provider, context.conversation_id, request)
 
     def end(self, status: str, error: str | None) -> None:
         if error:
@@ -155,18 +166,12 @@ class Reply:
 
     async def report(self, status: str, cost: Decimal, seconds: float) -> None:
         usage = self.turn.usage
+        await report_usage(self.provider, usage, cost)
         provider = {"provider": self.provider.name}
-        metrics: dict[str, tuple[float, str]] = {
-            "LLMLatency": (seconds * 1000, "Milliseconds"),
-            "TokensIn": (usage.tokens_in, "Count"),
-            "TokensOut": (usage.tokens_out, "Count"),
-            "TokensCached": (usage.tokens_cached, "Count"),
-        }
+        metrics: dict[str, tuple[float, str]] = {"LLMLatency": (seconds * 1000, "Milliseconds")}
         if self.turn.first_token_seconds is not None:
             metrics["TTFT"] = (self.turn.first_token_seconds * 1000, "Milliseconds")
         await emit(metrics, provider)
-        model = {**provider, "model": self.provider.model}
-        await emit({"CostUSD": (float(cost), "None")}, {}, provider, model)
         log.info("reply", status=status, seconds=round(seconds, 3), tokens_out=usage.tokens_out, **provider)
 
 

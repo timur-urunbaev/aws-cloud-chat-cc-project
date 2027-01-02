@@ -10,7 +10,7 @@ from fastapi import APIRouter, FastAPI
 from fastapi.exceptions import RequestValidationError
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
-from app.api import conversations, me, messages
+from app.api import admin, conversations, me, messages
 from app.auth.jwt import create_verifier
 from app.config import get_settings
 from app.db.session import create_engine
@@ -19,6 +19,7 @@ from app.limits.ratelimit import RateLimiter, create_valkey
 from app.limits.streams import StreamLocks
 from app.llm.create import create_provider
 from app.orchestrator.reply import ActiveReplies
+from app.orchestrator.title import Titles
 from app.telemetry.logging import RequestLogMiddleware, configure_logging
 
 
@@ -34,11 +35,14 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.rate_limiter = RateLimiter(valkey, settings.messages_per_minute)
         app.state.stream_locks = StreamLocks(valkey)
         app.state.provider = create_provider(settings)
+        app.state.token_budget = settings.conversation_token_budget
+        app.state.titles = Titles(app.state.sessions)
         app.state.heartbeat_seconds = settings.heartbeat_seconds
         app.state.replies = ActiveReplies()
         reporting = asyncio.create_task(app.state.replies.report_forever())
         yield
         await app.state.replies.stop_all()
+        await app.state.titles.stop_all()
         reporting.cancel()
         with contextlib.suppress(asyncio.CancelledError):
             await reporting
@@ -68,7 +72,7 @@ def create_app() -> FastAPI:
     app.add_api_route("/healthz", healthz, include_in_schema=False)  # ALB and ECS
     api = APIRouter(prefix="/api")
     api.add_api_route("/healthz", healthz)  # through CloudFront
-    for module in (me, conversations, messages):
+    for module in (me, conversations, messages, admin):
         api.include_router(module.router)
     app.include_router(api)
     return app

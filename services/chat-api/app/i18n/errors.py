@@ -31,6 +31,16 @@ ERRORS: dict[str, dict[str, str]] = {
         "ru": "Слишком много сообщений. Попробуйте через минуту.",
         "en": "Too many messages. Try again in a minute.",
     },
+    "budget_exceeded": {
+        "uz": "Bu suhbat limitga yetdi. Yangi suhbat boshlang.",
+        "ru": "Этот диалог достиг лимита. Начните новый.",
+        "en": "This conversation has reached its limit. Start a new one.",
+    },
+    "forbidden": {
+        "uz": "Bu faqat administratorlar uchun.",
+        "ru": "Это доступно только администраторам.",
+        "en": "This is only for administrators.",
+    },
     "llm_unavailable": {
         "uz": "Yordamchi hozir javob bera olmayapti. Qayta urinib ko'ring.",
         "ru": "Помощник сейчас не может ответить. Попробуйте ещё раз.",

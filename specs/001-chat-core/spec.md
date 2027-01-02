@@ -101,7 +101,7 @@ per provider/model; the admin can see totals per day and per model.
 - **FR-008**: System MUST persist users, conversations and messages in PostgreSQL and load the last N = 20 messages as context.
 - **FR-009**: System MUST record tokens in/out/cached, cost_usd, provider and model per assistant message and emit them as EMF metrics.
 - **FR-010**: System MUST use provider prompt caching for the system prompt and tool schemas.
-- **FR-011**: System MUST enforce a per-user rate limit (default 20 messages/min) and a per-conversation token budget (default 200k tokens) using Valkey counters.
+- **FR-011**: System MUST enforce a per-user rate limit (default 20 messages/min) using a Valkey counter, and a per-conversation token budget (default 200k tokens: input, output and cached) using the total stored with the conversation. The reply that crosses the budget is still finished; the next message is refused.
 - **FR-012**: System MUST let users list, rename and delete their own conversations and MUST NOT expose other users' data.
 - **FR-013**: System MUST generate a short title and one-line summary for each conversation after the first exchange.
 - **FR-014**: System MUST cap the orchestrator loop at 6 tool steps per user message (tool execution itself is specified in 002/003).

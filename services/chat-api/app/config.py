@@ -42,6 +42,7 @@ class Settings(BaseSettings):
     mock_tokens: int = 60
 
     messages_per_minute: int = 20
+    conversation_token_budget: int = 200_000
     heartbeat_seconds: float = 15
 
     @model_validator(mode="after")

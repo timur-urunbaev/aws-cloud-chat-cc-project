@@ -17,10 +17,10 @@ PostgreSQL 16. All ids are UUID v7. Timestamps are `timestamptz`.
 |---|---|---|
 | id | uuid PK | |
 | user_id | uuid FK users ON DELETE CASCADE | |
-| title | text | auto-generated after first exchange |
+| title | text | auto-generated after first exchange, unless the user has renamed it |
 | summary | text | one line, for history cards |
 | status | text ('active','deleted') | soft delete |
-| tokens_total | int DEFAULT 0 | for per-conversation budget |
+| tokens_total | int DEFAULT 0 | of its replies, for the per-conversation budget |
 | created_at, updated_at | timestamptz | index (user_id, updated_at DESC) |
 
 ## messages
@@ -37,6 +37,19 @@ PostgreSQL 16. All ids are UUID v7. Timestamps are `timestamptz`.
 | cost_usd | numeric(12,6) DEFAULT 0 | |
 | status | text ('complete','interrupted','failed') | |
 | request_id | text | correlates with logs |
+| created_at | timestamptz | |
+
+## llm_calls
+Model calls that are not a reply, but cost money.
+
+| column | type | notes |
+|---|---|---|
+| id | uuid PK | |
+| conversation_id | uuid FK | |
+| purpose | text ('title') | |
+| provider, model | text | |
+| tokens_in, tokens_out, tokens_cached | int DEFAULT 0 | |
+| cost_usd | numeric(12,6) DEFAULT 0 | |
 | created_at | timestamptz | |
 
 ## provider_prices

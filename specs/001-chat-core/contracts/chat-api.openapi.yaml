@@ -46,6 +46,30 @@ components:
           type: array
           description: Service slugs picked via / or @ search (hint for the model, see 004)
           items: {type: string}
+    UsageTotals:
+      type: object
+      properties:
+        replies: {type: integer}
+        tokens_in: {type: integer, description: without cached}
+        tokens_out: {type: integer}
+        tokens_cached: {type: integer}
+        cost_usd: {type: number}
+    UsageReport:
+      type: object
+      properties:
+        first_day: {type: string, format: date}
+        last_day: {type: string, format: date}
+        items:
+          type: array
+          items:
+            allOf:
+              - $ref: '#/components/schemas/UsageTotals'
+              - type: object
+                properties:
+                  day: {type: string, format: date}
+                  provider: {type: string}
+                  model: {type: string}
+        total: {$ref: '#/components/schemas/UsageTotals'}
     Error:
       type: object
       properties:
@@ -99,11 +123,11 @@ paths:
       responses: {'202': {description: Accepted}}
   /admin/usage:
     get:
-      summary: Token and cost totals by day and model (admins only)
+      summary: Token and cost totals by day (UTC) and model (admins only). The last 30 days by default, at most 366.
       parameters:
         - {name: from, in: query, schema: {type: string, format: date}}
         - {name: to, in: query, schema: {type: string, format: date}}
-      responses: {'200': {description: OK}, '403': {description: Not admin}}
+      responses: {'200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/UsageReport'}}}}, '403': {description: Not admin}, '422': {description: Bad period}}
   /healthz:
     get:
       security: []
