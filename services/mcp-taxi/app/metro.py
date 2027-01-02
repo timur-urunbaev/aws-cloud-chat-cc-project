@@ -5,8 +5,7 @@ import itertools
 from dataclasses import dataclass
 
 from mcp_common import fixture
-
-from app.places import Point, straight_km
+from mcp_common.places import Point, straight_km
 
 WALK_KM_PER_MINUTE = 0.08
 RIDE_MINUTES = 3  # between neighbouring stations

@@ -4,12 +4,11 @@ from typing import Annotated, Literal
 
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
-from mcp_common import digest, make_id
-from mcp_types import ToolAnnotations
+from mcp_common import DESTRUCTIVE, READ, WRITE, Key, digest, make_id
+from mcp_common.places import Place, find, road_km
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.metro import CHANGE_MINUTES, WAIT_MINUTES, find_rides, nearest, walk_minutes
-from app.places import Place, find, road_km
 
 type Tariff = Literal["econom", "comfort", "business"]
 
@@ -30,10 +29,6 @@ DRIVERS = [
     ("Rustam", "Chevrolet Onix", "01 D 321 HJ"),
 ]
 
-READ = ToolAnnotations(read_only_hint=True, open_world_hint=False)
-WRITE = ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=True)
-CANCEL = ToolAnnotations(read_only_hint=False, destructive_hint=True, idempotent_hint=True)
-
 # `from` is a word of Python, hence the alias.
 Start = Annotated[str, Field(alias="from", max_length=200, description="Start: a landmark or a district")]
 End = Annotated[str, Field(max_length=200, description="Destination: a landmark or a district")]
@@ -44,7 +39,6 @@ Time = Annotated[
     ),
 ]
 RideId = Annotated[str, Field(pattern=r"^ride-[0-9a-f]{12}$")]
-Key = Annotated[str, Field(min_length=8, max_length=100)]
 
 
 class Way(BaseModel):
@@ -165,7 +159,7 @@ def ride_status(ride_id: RideId) -> RideStatus:
     return RideStatus(status="driver_on_the_way", eta_min=1 + digest(ride_id) % 8, driver=driver_of(ride_id))
 
 
-@server.tool(annotations=CANCEL)
+@server.tool(annotations=DESTRUCTIVE)
 def cancel_ride(ride_id: RideId, idempotency_key: Key) -> Cancelled:
     """Cancel an ordered taxi."""
     return Cancelled(status="cancelled")

@@ -1,0 +1,232 @@
+{
+  "yandex-eda": [
+    {
+      "id": "eda-oqtepa-oshxona",
+      "name": "Oqtepa Oshxonasi",
+      "lat": 41.3141,
+      "lon": 69.2741,
+      "rating": 4.8,
+      "opens": "10:00",
+      "closes": "22:00",
+      "menu": [
+        {"dish": "plov", "name": "To'y oshi", "price_uzs": 42000},
+        {"dish": "plov", "name": "Choyxona oshi", "price_uzs": 48000},
+        {"dish": "soup", "name": "Mol go'shtli sho'rva", "price_uzs": 32000},
+        {"dish": "salad", "name": "Achichuk", "price_uzs": 14000},
+        {"dish": "drink", "name": "Ko'k choy", "price_uzs": 6000}
+      ]
+    },
+    {
+      "id": "eda-registon-choyxona",
+      "name": "Registon Choyxonasi",
+      "lat": 41.3302,
+      "lon": 69.2382,
+      "rating": 4.7,
+      "opens": "09:00",
+      "closes": "23:00",
+      "menu": [
+        {"dish": "plov", "name": "Samarqand oshi", "price_uzs": 45000},
+        {"dish": "shashlik", "name": "Qo'y go'shtli shashlik", "price_uzs": 22000},
+        {"dish": "somsa", "name": "Tandir somsa", "price_uzs": 12000},
+        {"dish": "salad", "name": "Shakarob", "price_uzs": 13000},
+        {"dish": "drink", "name": "Limonli choy", "price_uzs": 9000}
+      ]
+    },
+    {
+      "id": "eda-lagmon-markaz",
+      "name": "Lag'mon Markazi",
+      "lat": 41.3021,
+      "lon": 69.2513,
+      "rating": 4.6,
+      "opens": "10:00",
+      "closes": "23:00",
+      "menu": [
+        {"dish": "lagman", "name": "Cho'zma lag'mon", "price_uzs": 38000},
+        {"dish": "lagman", "name": "Qovurma lag'mon", "price_uzs": 41000},
+        {"dish": "manti", "name": "Manti, 5 dona", "price_uzs": 35000},
+        {"dish": "drink", "name": "Ko'k choy", "price_uzs": 6000}
+      ]
+    },
+    {
+      "id": "eda-bella-pizza",
+      "name": "Bella Pizza",
+      "lat": 41.3195,
+      "lon": 69.287,
+      "rating": 4.5,
+      "opens": "10:00",
+      "closes": "02:00",
+      "menu": [
+        {"dish": "pizza", "name": "Margarita, 30 sm", "price_uzs": 69000},
+        {"dish": "pizza", "name": "Pepperoni, 30 sm", "price_uzs": 82000},
+        {"dish": "salad", "name": "Sezar salati", "price_uzs": 45000},
+        {"dish": "dessert", "name": "Tiramisu", "price_uzs": 38000},
+        {"dish": "drink", "name": "Limonad", "price_uzs": 18000}
+      ]
+    },
+    {
+      "id": "eda-sakura-roll",
+      "name": "Sakura Roll",
+      "lat": 41.3098,
+      "lon": 69.2815,
+      "rating": 4.6,
+      "opens": "11:00",
+      "closes": "23:30",
+      "menu": [
+        {"dish": "sushi", "name": "Filadelfiya, 8 dona", "price_uzs": 79000},
+        {"dish": "sushi", "name": "Kaliforniya, 8 dona", "price_uzs": 68000},
+        {"dish": "soup", "name": "Miso sho'rva", "price_uzs": 29000},
+        {"dish": "drink", "name": "Yashil choy", "price_uzs": 15000}
+      ]
+    },
+    {
+      "id": "eda-tong-kafe",
+      "name": "Tong Kafe",
+      "lat": 41.343,
+      "lon": 69.305,
+      "rating": 4.7,
+      "opens": "07:30",
+      "closes": "21:00",
+      "menu": [
+        {"dish": "breakfast", "name": "Pishloqli omlet", "price_uzs": 36000},
+        {"dish": "breakfast", "name": "Quymoq asal bilan", "price_uzs": 33000},
+        {"dish": "coffee", "name": "Kapuchino", "price_uzs": 24000},
+        {"dish": "dessert", "name": "Cheesecake", "price_uzs": 37000}
+      ]
+    },
+    {
+      "id": "eda-yunusobod-kabob",
+      "name": "Yunusobod Kabob",
+      "lat": 41.364,
+      "lon": 69.289,
+      "rating": 4.4,
+      "opens": "11:00",
+      "closes": "00:00",
+      "menu": [
+        {"dish": "shashlik", "name": "Mol go'shtli shashlik", "price_uzs": 21000},
+        {"dish": "shashlik", "name": "Jigar shashlik", "price_uzs": 16000},
+        {"dish": "plov", "name": "Osh", "price_uzs": 39000},
+        {"dish": "bread", "name": "Tandir non", "price_uzs": 5000}
+      ]
+    },
+    {
+      "id": "eda-chilonzor-milliy",
+      "name": "Chilonzor Milliy Taomlar",
+      "lat": 41.277,
+      "lon": 69.208,
+      "rating": 4.5,
+      "opens": "10:00",
+      "closes": "22:30",
+      "menu": [
+        {"dish": "plov", "name": "Devzira oshi", "price_uzs": 46000},
+        {"dish": "manti", "name": "Qovoqli manti, 5 dona", "price_uzs": 29000},
+        {"dish": "somsa", "name": "Go'shtli somsa", "price_uzs": 11000},
+        {"dish": "soup", "name": "Mastava", "price_uzs": 28000}
+      ]
+    }
+  ],
+  "uzum-tezkor": [
+    {
+      "id": "tez-shox-burger",
+      "name": "Shox Burger",
+      "lat": 41.312,
+      "lon": 69.249,
+      "rating": 4.6,
+      "opens": "10:00",
+      "closes": "03:00",
+      "menu": [
+        {"dish": "burger", "name": "Shox burger", "price_uzs": 39000},
+        {"dish": "burger", "name": "Chizburger", "price_uzs": 34000},
+        {"dish": "fries", "name": "Kartoshka fri", "price_uzs": 17000},
+        {"dish": "drink", "name": "Kola 0,5 l", "price_uzs": 12000}
+      ]
+    },
+    {
+      "id": "tez-lavash-house",
+      "name": "Lavash House 24",
+      "lat": 41.3255,
+      "lon": 69.284,
+      "rating": 4.7,
+      "opens": "00:00",
+      "closes": "00:00",
+      "menu": [
+        {"dish": "lavash", "name": "Mol go'shtli lavash", "price_uzs": 33000},
+        {"dish": "lavash", "name": "Tovuqli lavash", "price_uzs": 30000},
+        {"dish": "fries", "name": "Kartoshka fri", "price_uzs": 15000},
+        {"dish": "drink", "name": "Ayron", "price_uzs": 9000}
+      ]
+    },
+    {
+      "id": "tez-qanot",
+      "name": "Qanot Chicken",
+      "lat": 41.28,
+      "lon": 69.211,
+      "rating": 4.5,
+      "opens": "10:00",
+      "closes": "02:00",
+      "menu": [
+        {"dish": "chicken", "name": "Achchiq qanotlar, 8 dona", "price_uzs": 46000},
+        {"dish": "chicken", "name": "Naggetslar, 9 dona", "price_uzs": 32000},
+        {"dish": "fries", "name": "Kartoshka fri", "price_uzs": 16000}
+      ]
+    },
+    {
+      "id": "tez-tandir-somsa",
+      "name": "Tandir Somsa",
+      "lat": 41.328,
+      "lon": 69.237,
+      "rating": 4.8,
+      "opens": "08:00",
+      "closes": "21:00",
+      "menu": [
+        {"dish": "somsa", "name": "Go'shtli somsa", "price_uzs": 11000},
+        {"dish": "somsa", "name": "Qovoqli somsa", "price_uzs": 8000},
+        {"dish": "drink", "name": "Ko'k choy", "price_uzs": 5000}
+      ]
+    },
+    {
+      "id": "tez-osh-markazi",
+      "name": "Tezkor Osh",
+      "lat": 41.296,
+      "lon": 69.283,
+      "rating": 4.5,
+      "opens": "10:00",
+      "closes": "21:00",
+      "menu": [
+        {"dish": "plov", "name": "Osh", "price_uzs": 37000},
+        {"dish": "salad", "name": "Achichuk", "price_uzs": 12000},
+        {"dish": "drink", "name": "Kompot", "price_uzs": 8000}
+      ]
+    },
+    {
+      "id": "tez-pizza-go",
+      "name": "Pizza Go",
+      "lat": 41.361,
+      "lon": 69.285,
+      "rating": 4.3,
+      "opens": "10:00",
+      "closes": "01:00",
+      "menu": [
+        {"dish": "pizza", "name": "Pepperoni, 25 sm", "price_uzs": 54000},
+        {"dish": "pizza", "name": "Margarita, 25 sm", "price_uzs": 47000},
+        {"dish": "drink", "name": "Kola 1 l", "price_uzs": 16000}
+      ]
+    },
+    {
+      "id": "tez-bozorcha",
+      "name": "Bozorcha Market",
+      "lat": 41.3135,
+      "lon": 69.27,
+      "rating": 4.7,
+      "opens": "08:00",
+      "closes": "00:00",
+      "menu": [
+        {"dish": "milk", "name": "Sut 1 l", "price_uzs": 15000},
+        {"dish": "bread", "name": "Obi non", "price_uzs": 5000},
+        {"dish": "eggs", "name": "Tuxum, 10 dona", "price_uzs": 19000},
+        {"dish": "water", "name": "Suv 1,5 l", "price_uzs": 5000},
+        {"dish": "fruit", "name": "Olma 1 kg", "price_uzs": 18000},
+        {"dish": "fruit", "name": "Banan 1 kg", "price_uzs": 24000}
+      ]
+    }
+  ]
+}

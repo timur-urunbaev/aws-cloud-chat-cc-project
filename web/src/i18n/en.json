@@ -58,5 +58,12 @@
   "tool_estimate_fare": "ride price",
   "tool_ride_status": "ride status",
   "tool_scooters_nearby": "scooters nearby",
-  "tool_transit_route": "metro route"
+  "tool_transit_route": "metro route",
+  "tool_search_restaurants": "restaurant search",
+  "tool_get_menu": "menu",
+  "tool_order_status": "order status",
+  "tool_list_providers": "billing companies",
+  "tool_get_debt": "amount due",
+  "tool_get_balance": "balance",
+  "tool_list_tariffs": "tariffs"
 }

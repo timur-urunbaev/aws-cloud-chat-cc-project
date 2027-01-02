@@ -10,19 +10,19 @@ description: "Tasks for 002-mcp-services"
 
 **Owner**: Timur (since 2027-01-02; 003 is not decided).
 
-**State**: the first service (Yandex Go) works from the question to the reply, checked locally with
+**State**: five services (taxi, food, payments, mobile) work from the question to the reply, checked locally with
 Claude in the three languages, not yet in AWS. Only `read` tools are offered to the model until 003.
 
 ## Phase 1: Setup
 
 - [X] T001 [P] Create `services/mcp-common` with FastMCP app factory, fixture loader, deterministic id helper
-- [ ] T002 [P] Create `fixtures/tashkent/` JSON: districts, landmarks (Chorsu, Amir Temur sq., Tashkent City), restaurants + menus, utility providers, Ucell tariffs, products (done: places, metro)
+- [ ] T002 [P] Create `fixtures/tashkent/` JSON: districts, landmarks (Chorsu, Amir Temur sq., Tashkent City), restaurants + menus, utility providers, Ucell tariffs, products (done; products come with mcp-commerce)
 - [X] T003 [P] Scaffold `services/registry-api` (FastAPI, shares DB models package)
 
 ## Phase 2: Foundational
 
 - [X] T004 Alembic migration: services, mcp_servers, mcp_tools, user_service_settings, tool_calls
-- [ ] T005 Seed migration for the 8 services (names uz/ru/en, categories, logos, colors) (done: yandex-go; each of the others comes with its server)
+- [ ] T005 Seed migration for the 8 services (names uz/ru/en, categories, logos, colors) (done but logos and colours; the three of mcp-commerce are registered by hand)
 - [X] T006 [P] MCP client wrapper (Streamable HTTP, 5 s timeout, auth header from secret) in `services/chat-api/app/tools/mcp_client.py` → in `services/api-common/api_common/mcp.py`
 - [X] T007 [P] Schema adapter MCP → Anthropic/OpenAI tool format with namespacing in `app/tools/adapter.py` → in `app/tools/catalog.py`; the OpenAI format comes with 001 T030
 
@@ -38,10 +38,10 @@ Claude in the three languages, not yet in AWS. Only `read` tools are offered to 
 
 ## Phase 4: User Story 2 - Full demo (P1)
 
-- [ ] T013 [P] [US2] `services/mcp-food` with `/yandex-eda/mcp` and `/uzum-tezkor/mcp`
-- [ ] T014 [P] [US2] `services/mcp-billing` with `/uzum-bank/mcp` and `/ucell/mcp` (incl. disabled-by-default installment and card-limit tools)
+- [X] T013 [P] [US2] `services/mcp-food` with `/yandex-eda/mcp` and `/uzum-tezkor/mcp`
+- [X] T014 [P] [US2] `services/mcp-billing` with `/uzum-bank/mcp` and `/ucell/mcp` (incl. disabled-by-default installment and card-limit tools)
 - [ ] T015 [US2] Scripted demo test (uz/ru/en) asserting tool sequence and policies in `tests/e2e/test_demo.py`
-- [ ] T016 [US2] Idempotency: deterministic ids from key; retry test returns same id (done: mcp-taxi)
+- [ ] T016 [US2] Idempotency: deterministic ids from key; retry test returns same id (done: taxi, food, billing)
 
 ## Phase 5: User Story 3 - Register without redeploy (P2)
 
@@ -64,7 +64,7 @@ Claude in the three languages, not yet in AWS. Only `read` tools are offered to 
 ## Phase 7: Polish
 
 - [X] T029 [P] Output size cap (256 KB) and truncation logging → 32 000 characters
-- [ ] T030 [P] README per mock server with tool table (done: mcp-taxi)
+- [ ] T030 [P] README per mock server with tool table (done: taxi, food, billing)
 
 ## Dependencies
 

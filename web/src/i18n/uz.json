@@ -58,5 +58,12 @@
   "tool_estimate_fare": "safar narxi",
   "tool_ride_status": "taksi holati",
   "tool_scooters_nearby": "yaqin atrofdagi samokatlar",
-  "tool_transit_route": "metro yo‘nalishi"
+  "tool_transit_route": "metro yo‘nalishi",
+  "tool_search_restaurants": "restoranlar qidiruvi",
+  "tool_get_menu": "menyu",
+  "tool_order_status": "buyurtma holati",
+  "tool_list_providers": "to‘lov kompaniyalari",
+  "tool_get_debt": "qarz summasi",
+  "tool_get_balance": "balans",
+  "tool_list_tariffs": "tariflar"
 }

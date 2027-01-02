@@ -1,0 +1,11 @@
+{
+  "providers": [
+    {"id": "tashkent-electricity", "name": "Hududiy elektr tarmoqlari", "kind": "electricity", "debt_from_uzs": 45000, "debt_to_uzs": 260000},
+    {"id": "hududgaz-tashkent", "name": "Hududgaz Toshkent", "kind": "gas", "debt_from_uzs": 20000, "debt_to_uzs": 190000},
+    {"id": "tashkent-water", "name": "Toshkent shahar suv ta'minoti", "kind": "water", "debt_from_uzs": 15000, "debt_to_uzs": 90000},
+    {"id": "uztelecom-internet", "name": "Uztelecom internet", "kind": "internet", "debt_from_uzs": 89000, "debt_to_uzs": 210000},
+    {"id": "comnet", "name": "Comnet", "kind": "internet", "debt_from_uzs": 99000, "debt_to_uzs": 250000},
+    {"id": "ucell-mobile", "name": "Ucell", "kind": "mobile", "debt_from_uzs": 10000, "debt_to_uzs": 60000},
+    {"id": "beeline-mobile", "name": "Beeline Uzbekistan", "kind": "mobile", "debt_from_uzs": 10000, "debt_to_uzs": 60000}
+  ]
+}

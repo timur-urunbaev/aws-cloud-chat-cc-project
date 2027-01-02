@@ -58,5 +58,12 @@
   "tool_estimate_fare": "цена поездки",
   "tool_ride_status": "где такси",
   "tool_scooters_nearby": "самокаты рядом",
-  "tool_transit_route": "маршрут на метро"
+  "tool_transit_route": "маршрут на метро",
+  "tool_search_restaurants": "поиск ресторанов",
+  "tool_get_menu": "меню",
+  "tool_order_status": "статус заказа",
+  "tool_list_providers": "компании для оплаты",
+  "tool_get_debt": "сумма долга",
+  "tool_get_balance": "баланс",
+  "tool_list_tariffs": "тарифы"
 }
