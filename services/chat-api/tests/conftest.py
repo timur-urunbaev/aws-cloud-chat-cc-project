@@ -5,6 +5,7 @@ import os
 import subprocess
 import sys
 from collections.abc import AsyncIterator, Iterator
+from types import SimpleNamespace
 from typing import Any
 
 import httpx
@@ -70,6 +71,8 @@ def state(server: uvicorn.Server) -> Iterator[Any]:
     state = server.config.app.state  # type: ignore[union-attr]
     before = {name: state[name] for name in state}
     state.provider = MockProvider(0, 0, tokens=6)
+    # Its requests would mix with those of the replies. Tests of titles put it back.
+    state.titles = SimpleNamespace(start=lambda *_: None)
     yield state
     for name, value in before.items():
         state[name] = value

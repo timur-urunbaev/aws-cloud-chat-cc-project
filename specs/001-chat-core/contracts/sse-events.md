@@ -25,4 +25,8 @@ Ordering: `message_start` → (`status` | `tool_call` | `tool_result` | `confirm
 `done.status` is `complete` or `interrupted` (after `POST …/cancel`, within about 2 s). If the client closes the
 connection, the reply stops too; what was written is saved as `interrupted`. Error codes: `llm_unavailable`, `internal`,
 `refused` (the model declined: not retryable).
-Errors before the stream starts are plain JSON `{code, message}`: 401, 404, 409, 422, 429.
+Errors before the stream starts are plain JSON `{code, message}`: 401, 404, 409, 422, 429. A 429 is `rate_limited`
+(with `Retry-After`) or `budget_exceeded` (this conversation is full: offer a new one).
+
+The title and the summary of a new conversation appear 1-3 s after the first `done`. There is no event for them: load
+`GET /conversations` again.

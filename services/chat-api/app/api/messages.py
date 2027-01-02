@@ -17,6 +17,7 @@ from app.api.text import WithoutNul
 from app.auth.jwt import CurrentUser
 from app.db.models import Message, uuid7
 from app.db.session import Session
+from app.errors import ApiError
 from app.i18n.detect import detect_language
 from app.orchestrator.prompt import build_request, load_history
 from app.orchestrator.reply import Reply, ReplyContext
@@ -57,8 +58,11 @@ async def send_message(
 ) -> StreamingResponse:
     state = request.app.state
     bind_contextvars(conversation_id=str(conversation_id))
-    await own_conversation(session, user, conversation_id)
+    conversation = await own_conversation(session, user, conversation_id)
     await state.rate_limiter.check(user.id, user.language)
+    # The last reply may go over it: its size is not known in advance.
+    if conversation.tokens_total >= state.token_budget:
+        raise ApiError(429, "budget_exceeded", user.language)
 
     language = detect_language(body.text, user.language)
     message_id = uuid7()
@@ -90,8 +94,17 @@ async def send_message(
         request_id=request.state.request_id,
         request=llm_request,
         show_usage=user.role == "admin",
+        question=body.text,
+        needs_title=conversation.summary is None,
     )
-    reply = Reply(context, state.provider, state.sessions, state.stream_locks, request.is_disconnected)
+    reply = Reply(
+        context,
+        state.provider,
+        state.sessions,
+        state.stream_locks,
+        state.titles,
+        is_disconnected=request.is_disconnected,
+    )
     state.replies.add(reply)
     return StreamingResponse(
         sse(reply, state.heartbeat_seconds),

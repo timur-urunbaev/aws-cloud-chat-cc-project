@@ -85,6 +85,24 @@ class Message(Base):
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
 
+class LLMCall(Base):
+    """A call that is not a reply, but costs money."""
+
+    __tablename__ = "llm_calls"
+    __table_args__ = (CheckConstraint("purpose IN ('title')", name="llm_calls_purpose_check"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid7)
+    conversation_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("conversations.id", ondelete="CASCADE"))
+    purpose: Mapped[str]
+    provider: Mapped[str]
+    model: Mapped[str]
+    tokens_in: Mapped[int] = mapped_column(server_default="0")
+    tokens_out: Mapped[int] = mapped_column(server_default="0")
+    tokens_cached: Mapped[int] = mapped_column(server_default="0")
+    cost_usd: Mapped[Decimal] = mapped_column(Numeric(12, 6), server_default="0")
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
 class ProviderPrice(Base):
     __tablename__ = "provider_prices"
 

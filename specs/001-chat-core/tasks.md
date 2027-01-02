@@ -69,7 +69,8 @@ description: "Tasks for 001-chat-core"
 - [X] T025 [P] [US2] Authorization tests: user A cannot read/modify user B's conversations in `tests/integration/test_isolation.py`
   - In `tests/integration/test_conversations.py`.
 - [X] T026 [US2] CRUD endpoints list/create/get/rename/delete in `app/api/conversations.py`
-- [ ] T027 [US2] Title + one-line summary generation after first exchange (cheap model call, async)
+- [X] T027 [US2] Title + one-line summary generation after first exchange (cheap model call, async)
+  - `app/orchestrator/title.py`. Starts after `done`, so nobody waits for it; one that fails is tried again after the next message.
 - [X] T028 [US2] `GET/PATCH /me` with language preference
 
 ## Phase 5: User Story 3 - Provider fallback (P2)
@@ -85,8 +86,10 @@ description: "Tasks for 001-chat-core"
 - [X] T033 [P] [US4] Unit tests for cost calculation incl. cached tokens in `tests/unit/test_pricing.py`
 - [X] T034 [US4] (Haiku: ×5 above 100k prompt tokens, cache writes ×1.25) Pricing service in `app/billing/pricing.py`; CostUSD EMF metric by provider/model
   - Prices from `provider_prices`; the two Haiku rules are in `app/billing/pricing.py`.
-- [ ] T035 [US4] Per-conversation token budget check (429 + localized message)
-- [ ] T036 [US4] `GET /admin/usage` (admins group only)
+- [X] T035 [US4] Per-conversation token budget check (429 + localized message)
+  - `conversations.tokens_total`, not Valkey: the budget must survive a cache restart.
+- [X] T036 [US4] `GET /admin/usage` (admins group only)
+  - In `app/api/admin.py`. Includes the titles, which are in `llm_calls`.
 
 ## Phase 7: Polish
 
